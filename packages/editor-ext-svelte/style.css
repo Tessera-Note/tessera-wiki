@@ -1,0 +1,274 @@
+.tessera-editor .ProseMirror {
+  outline: none;
+  overflow-wrap: anywhere;
+  min-height: 6rem;
+}
+.ProseMirror :is([data-type='callout'], aside[data-callout-type]) {
+  padding: 0.65rem 1rem;
+  border-inline-start: 0.25rem solid var(--callout-color, #2277bb);
+  background: color-mix(in srgb, var(--callout-color, #2277bb) 8%, transparent);
+  margin: 1rem 0;
+}
+.ProseMirror [data-type='callout'][data-node-view-wrapper] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ProseMirror [data-callout-type='success'] {
+  --callout-color: #25825b;
+}
+.ProseMirror [data-callout-type='danger'] {
+  --callout-color: #bd413a;
+}
+.ProseMirror [data-callout-type='warning'] {
+  --callout-color: #c28021;
+}
+.ProseMirror [data-type='columns'] {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+.ProseMirror [data-width-mode='wide'] {
+  width: 100%;
+}
+.ProseMirror [data-type='column'] {
+  min-width: 0;
+  flex: 1;
+}
+.ProseMirror
+  :is([data-layout='two_left_sidebar'], [data-layout='three_with_sidebars'])
+  > [data-type='column']:nth-child(2),
+.ProseMirror
+  :is([data-layout='two_right_sidebar'], [data-layout='three_left_wide'])
+  > [data-type='column']:first-child,
+.ProseMirror [data-layout='three_right_wide'] > [data-type='column']:last-child {
+  flex: 2;
+}
+.ProseMirror [data-type='columns'].has-focus > [data-type='column'] {
+  outline: 1px dashed color-mix(in srgb, currentColor 22%, transparent);
+}
+@media (max-width: 600px) {
+  .ProseMirror [data-type='columns'] {
+    display: block;
+  }
+}
+.ProseMirror [data-type='details'] {
+  display: flex;
+  gap: 0.35rem;
+  margin-block: 1em;
+  align-items: baseline;
+}
+.ProseMirror [data-type='detailsContainer'] {
+  flex: 1;
+  min-width: 0;
+}
+.ProseMirror [data-type='details'] summary {
+  list-style: none;
+  font-weight: 600;
+}
+.ProseMirror
+  [data-type='details']:not([open])
+  > [data-type='detailsContainer']
+  > [data-type='detailsContent'] {
+  display: none;
+}
+.ProseMirror [data-type='detailsButton'],
+.ProseMirror .tableReadonlySortChevron,
+.ProseMirror .link-btn {
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.ProseMirror [data-type='detailsButton']::after,
+.ProseMirror .tableReadonlySortChevron::after {
+  content: '';
+  display: block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(-45deg);
+}
+.ProseMirror [open] > [data-type='detailsButton']::after,
+.ProseMirror .tableReadonlySortChevron::after {
+  transform: rotate(45deg);
+}
+.ProseMirror .tableReadonlySortChevron {
+  float: right;
+  opacity: 0.5;
+  padding: 0.5rem;
+}
+.ProseMirror .tableReadonlySortChevron[data-sort] {
+  opacity: 1;
+}
+.ProseMirror .tableReadonlySortChevron[data-sort='asc']::after {
+  transform: rotate(225deg);
+}
+.ProseMirror .link-btn {
+  opacity: 0.15;
+}
+.ProseMirror .link-btn:is(:focus, :hover) {
+  opacity: 1;
+}
+.ProseMirror .selection {
+  background: #9ebbf15c;
+}
+.ProseMirror .comment-mark:not(.resolved) {
+  border-bottom: 2px solid #d89510;
+  background: #e8b63725;
+}
+.ProseMirror .search-result {
+  background: #ffe698;
+  color: #222;
+}
+.ProseMirror .search-result-current {
+  background: #ffaf62;
+}
+.ProseMirror .tableWrapper {
+  overflow-x: auto;
+  margin-block: 1rem;
+}
+.ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+.ProseMirror :is(td, th) {
+  position: relative;
+  vertical-align: top;
+  padding: 0.5em;
+  border: 1px solid var(--table-border, #a7b2c1);
+}
+.ProseMirror th {
+  background: var(--table-header, #ebeff3);
+  color: var(--table-heading, #142538);
+  text-align: start;
+}
+.ProseMirror .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #3884db23;
+  pointer-events: none;
+}
+.ProseMirror .column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  width: 4px;
+  height: 100%;
+  background: #5780dc;
+  pointer-events: none;
+}
+.ProseMirror.resize-cursor {
+  cursor: col-resize;
+}
+.ProseMirror .tableWrapperNoOverflow {
+  overflow: visible;
+}
+.ProseMirror .tableHeaderPinned > table > tbody > tr:first-child > th {
+  z-index: 2;
+  transform: translateY(var(--table-pin-offset, 0px));
+}
+.ProseMirror .tableWrapperNoOverflow.tableHeaderPinned > table > tbody > tr:first-child > th {
+  position: sticky;
+  top: var(--table-pin-top, var(--editor-pin-offset, 0px));
+}
+.table-dnd-preview {
+  max-width: 40vw;
+  max-height: 40vh;
+  overflow: hidden;
+  opacity: 0.9;
+  background: white;
+  color: #142538;
+  box-shadow: 0 4px 16px #0002;
+}
+.table-dnd-preview span {
+  border: 1px solid #a7b2c1;
+  padding: 0.4rem;
+}
+.table-dnd-drop-indicator {
+  background: #3065d0;
+}
+.ProseMirror :is(img, video, iframe, audio) {
+  max-width: 100%;
+}
+.ProseMirror [data-resize-handle] {
+  width: 10px;
+  height: 10px;
+  background: #3565c0;
+  border: 1px solid white;
+  border-radius: 50%;
+  cursor: nwse-resize;
+  opacity: 0;
+  touch-action: none;
+}
+.ProseMirror
+  [data-resize-handle]:is([data-resize-handle='top-right'], [data-resize-handle='bottom-left']) {
+  cursor: nesw-resize;
+}
+.ProseMirror
+  [data-resize-container]:is(:hover, .ProseMirror-selectednode, [data-resize-state='true'])
+  [data-resize-handle] {
+  opacity: 1;
+}
+.ProseMirror .media-error-notice {
+  color: #b44532;
+  padding: 0.5em;
+}
+.ProseMirror .media-pulse {
+  opacity: 0.65;
+}
+.ProseMirror .page-break {
+  border-top: 1px dashed currentColor;
+  margin: 1em 0;
+  break-after: page;
+}
+.ProseMirror [data-type='status'] {
+  padding: 0 0.35em;
+  background: #9aaabd35;
+  border-radius: 4px;
+}
+.ProseMirror [data-type='mention'] {
+  color: var(--mention-color, #2957ae);
+}
+.ProseMirror pre {
+  overflow: auto;
+  padding: 1em;
+  background: #17212c;
+  color: #dde9f9;
+}
+.ProseMirror :is(.hljs-keyword, .hljs-built_in) {
+  color: #f5a9be;
+}
+.ProseMirror .hljs-string {
+  color: #b6e5c5;
+}
+.ProseMirror .hljs-comment {
+  color: #a3b3c1;
+}
+.ProseMirror [data-indent='1'] {
+  margin-inline-start: 1.5rem;
+}
+.ProseMirror [data-indent='2'] {
+  margin-inline-start: 3rem;
+}
+.ProseMirror [data-indent='3'] {
+  margin-inline-start: 4.5rem;
+}
+.ProseMirror [data-indent='4'] {
+  margin-inline-start: 6rem;
+}
+.ProseMirror [data-indent='5'] {
+  margin-inline-start: 7.5rem;
+}
+.ProseMirror [data-indent='6'] {
+  margin-inline-start: 9rem;
+}
+.ProseMirror [data-indent='7'] {
+  margin-inline-start: 10.5rem;
+}
+.ProseMirror [data-indent='8'] {
+  margin-inline-start: 12rem;
+}

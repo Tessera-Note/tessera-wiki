@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Releases - {{ product_name }}{% endblock %}
+{% block content %}
+<h1>Releases</h1>
+{% if releases %}
+  {% for release in releases %}
+  <div class="card">
+    <h2>
+      {{ release.version }}
+      {% if release.is_latest %}<span class="badge">latest</span>{% endif %}
+    </h2>
+    <p class="meta">{{ release.published_at.strftime("%Y-%m-%d") }}</p>
+    {{ release.notes_html | safe }}
+  </div>
+  {% endfor %}
+{% else %}
+<p class="meta">No releases are registered yet.</p>
+{% endif %}
+{% endblock %}

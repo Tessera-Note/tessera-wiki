@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - {{ product_name }}{% endblock %}
+{% block content %}
+{{ body_html | safe }}
+<p class="meta">
+  Updated {{ updated_at.strftime("%Y-%m-%d") }}. Contact:
+  <a href="mailto:{{ support_email }}">{{ support_email }}</a>.
+</p>
+{% endblock %}

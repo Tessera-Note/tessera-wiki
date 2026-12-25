@@ -1,0 +1,148 @@
+{
+  "name": "@tessera/editor-ext",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./editor": {
+      "import": {
+        "types": "./dist/editor.d.ts",
+        "default": "./dist/editor.js"
+      },
+      "require": {
+        "types": "./dist/cjs/editor.d.ts",
+        "default": "./dist/cjs/editor.js"
+      }
+    },
+    "./markdown": {
+      "import": {
+        "types": "./dist/markdown.d.ts",
+        "default": "./dist/markdown.js"
+      },
+      "require": {
+        "types": "./dist/cjs/markdown.d.ts",
+        "default": "./dist/cjs/markdown.js"
+      }
+    },
+    "./docx": {
+      "import": {
+        "types": "./dist/docx.d.ts",
+        "default": "./dist/docx.js"
+      },
+      "require": {
+        "types": "./dist/cjs/docx.d.ts",
+        "default": "./dist/cjs/docx.js"
+      }
+    },
+    "./transform": {
+      "import": {
+        "types": "./dist/transform.d.ts",
+        "default": "./dist/transform.js"
+      },
+      "require": {
+        "types": "./dist/cjs/transform.d.ts",
+        "default": "./dist/cjs/transform.js"
+      }
+    },
+    "./media": {
+      "import": {
+        "types": "./dist/media/index.d.ts",
+        "default": "./dist/media/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/media/index.d.ts",
+        "default": "./dist/cjs/media/index.js"
+      }
+    },
+    "./tables": {
+      "import": {
+        "types": "./dist/tables/index.d.ts",
+        "default": "./dist/tables/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/tables/index.d.ts",
+        "default": "./dist/cjs/tables/index.js"
+      }
+    },
+    "./style.css": "./style.css",
+    "./Editor.svelte": "./components/Editor.svelte",
+    "./Callout.svelte": "./components/Callout.svelte"
+  },
+  "files": [
+    "dist",
+    "style.css",
+    "README.md",
+    "THIRD_PARTY.md",
+    "components"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run clean && tsc && node scripts/commonjs.mjs",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@braintree/sanitize-url": "7.1.2",
+    "@tiptap/extension-code-block": "3.35.3",
+    "@tiptap/extension-code-block-lowlight": "3.35.3",
+    "@tiptap/extension-heading": "3.35.3",
+    "@tiptap/extension-highlight": "3.35.3",
+    "@tiptap/extension-link": "3.35.3",
+    "@tiptap/extension-list": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/extension-unique-id": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    "@tiptap/suggestion": "3.35.3",
+    "diff": "9.0.0",
+    "docx": "9.18.0",
+    "highlight.js": "11.11.2",
+    "image-dimensions": "2.6.0",
+    "lowlight": "3.3.0",
+    "marked": "17.0.5",
+    "nanoid": "6.0.2",
+    "sanitize-html": "2.19.0",
+    "turndown": "7.2.5",
+    "turndown-plugin-gfm": "1.0.2"
+  },
+  "peerDependencies": {
+    "@tiptap/core": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "svelte": "^5.29.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "6.2.4",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@types/node": "22.20.8",
+    "@types/sanitize-html": "2.16.2",
+    "@types/turndown": "5.0.6",
+    "esbuild": "0.28.2",
+    "jsdom": "26.1.0",
+    "jszip": "3.10.2",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

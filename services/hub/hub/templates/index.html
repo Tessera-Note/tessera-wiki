@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Documentation - {{ product_name }}{% endblock %}
+{% block content %}
+<h1>{{ product_name }} documentation</h1>
+{% if pages %}
+<ul>
+  {% for page in pages %}
+  <li><a href="{{ base_url }}/docs/{{ page.slug }}">{{ page.title }}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="meta">No pages yet.</p>
+{% endif %}
+<h2>More</h2>
+<ul>
+  <li><a href="{{ base_url }}/releases">Releases</a></li>
+  <li><a href="{{ base_url }}/license">License</a></li>
+  <li><a href="{{ base_url }}/support">Support</a></li>
+</ul>
+{% endblock %}

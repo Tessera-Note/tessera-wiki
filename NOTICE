@@ -1,0 +1,13 @@
+Tessera
+Copyright 2026 Tessera-Note
+
+This product includes software developed by the Tessera-Note project.
+
+Third-party components vendored into this repository keep their own licenses:
+
+- apps/web/src/lib/features/editor/extensions/auto-joiner.ts
+  MIT License, NiclasDev63
+  https://github.com/NiclasDev63/tiptap-extension-auto-joiner
+
+Runtime dependencies are not vendored here; their licenses ship with the
+packages themselves (see pnpm-lock.yaml and services/hub/uv.lock).

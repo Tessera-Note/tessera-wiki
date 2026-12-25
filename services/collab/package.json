@@ -1,0 +1,9 @@
+{
+  "name": "@tessera/collab",
+  "private": true,
+  "type": "module",
+  "description": "Page content conversion service. The editor node schema lives here.",
+  "scripts": {
+    "start": "node src/server.js"
+  }
+}

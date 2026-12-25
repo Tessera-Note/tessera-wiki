@@ -1,0 +1,297 @@
+# Tessera, the whole wiki in one compose project.
+#
+#   ./start.sh                  creates .env with generated secrets and starts everything
+#   docker compose up -d        the same, when .env is already there
+#
+# Settings are read from .env, see .env.example. Only the proxy is published.
+name: tessera
+
+services:
+  tessera-proxy:
+    image: nginx:1.29-alpine
+    container_name: tessera-proxy
+    # nginx resolves the names of its neighbours once, at startup, so it is
+    # restarted together with them.
+    depends_on:
+      tessera-server:
+        condition: service_started
+        restart: true
+      tessera-web:
+        condition: service_started
+        restart: true
+      tessera-collab:
+        condition: service_started
+        restart: true
+      tessera-hub:
+        condition: service_started
+        restart: true
+      tessera-drawio:
+        condition: service_started
+        restart: true
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${LOCAL_PORT:-8080}:80"
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+
+  tessera-server:
+    image: ghcr.io/tessera-note/tessera-server:${TESSERA_VERSION:-1.0.1}
+    container_name: tessera-server
+    depends_on:
+      tessera-schema-rest:
+        condition: service_completed_successfully
+      tessera-storage-init:
+        condition: service_completed_successfully
+      tessera-redis:
+        condition: service_started
+      tessera-collab:
+        condition: service_started
+    environment:
+      APP_URL: ${APP_URL:-http://localhost:${LOCAL_PORT:-8080}}
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env, at least 32 characters}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      DATABASE_URL: postgresql://tessera:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@tessera-db:5432/tessera
+      REDIS_URL: redis://tessera-redis:6379
+      COLLAB_INTERNAL_TOKEN: ${COLLAB_INTERNAL_TOKEN:?set COLLAB_INTERNAL_TOKEN in .env}
+      CONTENT_SERVICE_URL: http://tessera-collab:3001
+      STORAGE_DRIVER: s3
+      AWS_S3_ENDPOINT: http://tessera-storage:9000
+      AWS_S3_BUCKET: tessera
+      AWS_S3_REGION: us-east-1
+      AWS_S3_ACCESS_KEY_ID: tessera
+      AWS_S3_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY in .env, at least 8 characters}
+      FILE_UPLOAD_SIZE_LIMIT: ${FILE_UPLOAD_SIZE_LIMIT:-50mb}
+      FILE_IMPORT_SIZE_LIMIT: ${FILE_IMPORT_SIZE_LIMIT:-200mb}
+      MAIL_DRIVER: ${MAIL_DRIVER:-log}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-tessera@localhost}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Tessera}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      AI_DRIVER: ${AI_DRIVER:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-}
+      AI_COMPLETION_MODEL: ${AI_COMPLETION_MODEL:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OLLAMA_API_URL: ${OLLAMA_API_URL:-}
+      SEARXNG_URL: http://tessera-searxng:8080
+      GOTENBERG_URL: http://tessera-gotenberg:3000
+      PDF_RENDER_BASE_URL: http://tessera-proxy
+      PDF_EXPORT_TIMEOUT: ${PDF_EXPORT_TIMEOUT:-120}
+      HUB_INTERNAL_URL: http://tessera-hub:4000
+      HUB_URL: ${APP_URL:-http://localhost:${LOCAL_PORT:-8080}}/hub
+      DISABLE_TELEMETRY: ${DISABLE_TELEMETRY:-false}
+    volumes:
+      - license:/var/lib/tessera
+    restart: unless-stopped
+
+  tessera-web:
+    image: ghcr.io/tessera-note/tessera-web:${TESSERA_VERSION:-1.0.1}
+    container_name: tessera-web
+    environment:
+      API_INTERNAL_URL: http://tessera-server:3000
+      PUBLIC_API_URL: ""
+      PUBLIC_DRAWIO_URL: /drawio/
+      HOST: 0.0.0.0
+      PORT: 3000
+    restart: unless-stopped
+
+  tessera-collab:
+    image: ghcr.io/tessera-note/tessera-collab:${TESSERA_VERSION:-1.0.1}
+    container_name: tessera-collab
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3001
+      API_URL: http://tessera-server:3000
+      COLLAB_INTERNAL_TOKEN: ${COLLAB_INTERNAL_TOKEN:?set COLLAB_INTERNAL_TOKEN in .env}
+    restart: unless-stopped
+
+  tessera-hub:
+    image: ghcr.io/tessera-note/tessera-hub:${TESSERA_VERSION:-1.0.1}
+    container_name: tessera-hub
+    depends_on:
+      tessera-hub-db:
+        condition: service_healthy
+    environment:
+      HUB_DATABASE_URL: postgresql+asyncpg://tessera_hub:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@tessera-hub-db:5432/tessera_hub
+      HUB_PUBLIC_URL: ${APP_URL:-http://localhost:${LOCAL_PORT:-8080}}/hub
+      HUB_SUPPORT_EMAIL: ${HUB_SUPPORT_EMAIL:-${MAIL_FROM_ADDRESS:-tessera@localhost}}
+      HOST: 0.0.0.0
+      PORT: 4000
+    restart: unless-stopped
+
+  # The database schema is applied in three steps on every start. They exit with
+  # code 0 and change nothing when the database is up to date.
+  tessera-schema-base:
+    image: postgres:18-alpine
+    container_name: tessera-schema-base
+    depends_on:
+      tessera-db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./schema:/schema:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -e
+        applied() {
+          test "$$(psql -h tessera-db -U tessera -d "$$1" -tAc \
+            "SELECT count(*) FROM pg_ts_config WHERE cfgname='tessera_search'")" = 1
+        }
+        applied tessera || psql -h tessera-db -U tessera -d tessera \
+          -v ON_ERROR_STOP=1 -f /schema/baseline.sql
+        psql -h tessera-db -U tessera -d postgres -tAc \
+          "SELECT 1 FROM pg_database WHERE datname='atlas_dev'" | grep -q 1 \
+          || psql -h tessera-db -U tessera -d postgres -c "CREATE DATABASE atlas_dev"
+        applied atlas_dev || psql -h tessera-db -U tessera -d atlas_dev \
+          -v ON_ERROR_STOP=1 -f /schema/baseline.sql
+    restart: "no"
+
+  tessera-schema-tables:
+    image: arigaio/atlas@sha256:6e8c89bf1e548fa247c59144357be985188f272e9cc01d95e0c7571c618e8f60
+    container_name: tessera-schema-tables
+    depends_on:
+      tessera-schema-base:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://tessera:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@tessera-db:5432/tessera
+    volumes:
+      - ./schema:/schema:ro
+    command: ["schema", "apply", "--auto-approve", "--config", "file:///schema/atlas.hcl", "--env", "tessera"]
+    restart: "no"
+
+  tessera-schema-rest:
+    image: postgres:18-alpine
+    container_name: tessera-schema-rest
+    depends_on:
+      tessera-schema-tables:
+        condition: service_completed_successfully
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./schema:/schema:ro
+    entrypoint: ["psql", "-h", "tessera-db", "-U", "tessera", "-d", "tessera", "-v", "ON_ERROR_STOP=1", "-f", "/schema/after-atlas.sql"]
+    restart: "no"
+
+  tessera-db:
+    image: pgvector/pgvector:pg18
+    container_name: tessera-db
+    environment:
+      POSTGRES_DB: tessera
+      POSTGRES_USER: tessera
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tessera -d tessera"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - db_data:/var/lib/postgresql
+    restart: unless-stopped
+
+  tessera-hub-db:
+    image: postgres:18-alpine
+    container_name: tessera-hub-db
+    environment:
+      POSTGRES_DB: tessera_hub
+      POSTGRES_USER: tessera_hub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tessera_hub -d tessera_hub"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - hub_db_data:/var/lib/postgresql
+    restart: unless-stopped
+
+  tessera-redis:
+    image: redis:8
+    container_name: tessera-redis
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  # Attachments, S3-compatible storage.
+  tessera-storage:
+    image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+    container_name: tessera-storage
+    environment:
+      RUSTFS_ACCESS_KEY: tessera
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY in .env, at least 8 characters}
+      RUSTFS_REGION: us-east-1
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_CHECK_UPDATE: "false"
+      RUSTFS_OBS_LOG_DIRECTORY: ""
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - storage_data:/data
+    restart: unless-stopped
+
+  tessera-storage-init:
+    image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+    container_name: tessera-storage-init
+    depends_on:
+      tessera-storage:
+        condition: service_healthy
+    environment:
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY in .env, at least 8 characters}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -eu
+        export RC_CONFIG_DIR="$$(mktemp -d)"
+        rc alias set tessera http://tessera-storage:9000 tessera "$$RUSTFS_SECRET_KEY" --region us-east-1 >/dev/null
+        rc bucket create --ignore-existing tessera/tessera
+    restart: "no"
+
+  # Draw.io, opened inside a page.
+  tessera-drawio:
+    image: jgraph/drawio:24.7.17
+    container_name: tessera-drawio
+    environment:
+      DRAWIO_SELF_CONTAINED: "1"
+    restart: unless-stopped
+
+  # PDF export. The browser inside may open nothing but the wiki itself.
+  tessera-gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: tessera-gotenberg
+    command:
+      - gotenberg
+      - "--chromium-allow-list=^http://tessera-proxy/(pdf-render/|_app/|api/files/|locales/)"
+      - "--chromium-disable-javascript=false"
+    restart: unless-stopped
+
+  # Web search for the assistant.
+  tessera-searxng:
+    image: searxng/searxng@sha256:f4c8e59de166ed71f6380c0847c312ca51f0d41996e31d0559163b6b09ecde52
+    container_name: tessera-searxng
+    environment:
+      SEARXNG_BASE_URL: http://tessera-searxng:8080/
+    volumes:
+      - ./config/searxng:/etc/searxng:ro
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  hub_db_data:
+  redis_data:
+  storage_data:
+  license:

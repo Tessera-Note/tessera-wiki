@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tgz
+coverage/
+.env*
+*.tsbuildinfo
+.demo-dist/
+release/
