@@ -80,7 +80,7 @@
     />
   </Field>
 
-  <p class="mb-4 text-right">
+  <p class="mb-4 text-end">
     <a class="text-sm underline" href="/forgot-password">{t('Forgot your password?')}</a>
   </p>
 

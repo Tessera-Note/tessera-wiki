@@ -4,20 +4,31 @@
   import { NodeSelection } from '@tiptap/pm/state';
   import type { Slice } from '@tiptap/pm/model';
   import { locale } from '$lib/stores/i18n.svelte';
+  import { runsLeft } from './place';
 
   type Props = {
     editor: Editor;
-    oninsert: (at: { left: number; top: number; bottom: number }) => void;
+    oninsert: (at: { left: number; rtl?: boolean; top: number; bottom: number }) => void;
   };
   const { editor, oninsert }: Props = $props();
 
   const t = $derived(locale.t);
 
-  let target = $state<{ pos: number; left: number; top: number; height: number } | null>(null);
+  const WIDTH = 54;
 
-  function locate(event: MouseEvent) {
+  let handle: HTMLElement | undefined = $state();
+
+  let target = $state<{
+    pos: number;
+    left: number;
+    rtl: boolean;
+    top: number;
+    height: number;
+  } | null>(null);
+
+  function locate(under: { left: number; top: number }) {
     const view = editor.view;
-    const found = view.posAtCoords({ left: event.clientX, top: event.clientY });
+    const found = view.posAtCoords(under);
     if (!found) {
       target = null;
       return;
@@ -37,7 +48,31 @@
     }
 
     const box = dom.getBoundingClientRect();
-    target = { pos, left: box.left, top: box.top, height: box.height };
+    const rtl = runsLeft(view.dom);
+    const left = rtl ? box.right : box.left - WIDTH;
+    target = { pos, left, rtl, top: box.top, height: box.height };
+  }
+
+  let point = { left: 0, top: 0 };
+  let resting = false;
+
+  function follow(event: MouseEvent) {
+    resting = event.target instanceof Node && !!handle?.contains(event.target);
+    if (resting) return;
+    point = { left: event.clientX, top: event.clientY };
+    locate(point);
+  }
+
+  $effect(() => {
+    const again = () => {
+      if (resting && target) locate(point);
+    };
+    editor.on('update', again);
+    return () => editor.off('update', again);
+  });
+
+  function scrolled() {
+    if (target && !editor.view.dragging) locate(point);
   }
 
   function select(pos: number): boolean {
@@ -74,13 +109,15 @@
   }
 </script>
 
-<svelte:window onmousemove={locate} />
+<svelte:window onmousemove={follow} onscrollcapture={scrolled} />
 
 {#if target && editor.isEditable}
   <div
     data-component="DragHandle"
-    class="fixed z-9 flex items-center gap-0.5"
-    style:left="{target.left - 52}px"
+    bind:this={handle}
+    dir={target.rtl ? 'rtl' : 'ltr'}
+    class="fixed z-9 flex items-center gap-0.5 px-0.5"
+    style:left="{target.left}px"
     style:top="{target.top}px"
     style:height="{Math.min(target.height, 28)}px"
   >
@@ -90,7 +127,13 @@
       title={t('Insert block')}
       aria-label={t('Insert block')}
       onclick={() =>
-        target && oninsert({ left: target.left - 52, top: target.top, bottom: target.top + 24 })}
+        target &&
+        oninsert({
+          left: target.rtl ? target.left + WIDTH - 2 : target.left + 2,
+          rtl: target.rtl,
+          top: target.top,
+          bottom: target.top + 24
+        })}
     >
       <IconPlus size={16} stroke={1.7} />
     </button>

@@ -16,11 +16,18 @@
   } from '@tabler/icons-svelte';
   import type { Editor } from '@tiptap/core';
   import { locale } from '$lib/stores/i18n.svelte';
+  import { runsLeft } from './place';
 
   type Props = { editor: Editor };
   const { editor }: Props = $props();
 
   const t = $derived(locale.t);
+
+  function insertColumn(side: 'left' | 'right') {
+    const before = (side === 'left') !== runsLeft(editor.view.dom);
+    const chain = editor.chain().focus();
+    (before ? chain.addColumnBefore() : chain.addColumnAfter()).run();
+  }
 </script>
 
 {#snippet action(Icon: typeof IconRowInsertTop, label: string, run: () => void)}
@@ -49,12 +56,8 @@
 
   <span class="mx-1 h-5 w-px bg-border"></span>
 
-  {@render action(IconColumnInsertLeft, t('Insert column left'), () =>
-    editor.chain().focus().addColumnBefore().run()
-  )}
-  {@render action(IconColumnInsertRight, t('Insert column right'), () =>
-    editor.chain().focus().addColumnAfter().run()
-  )}
+  {@render action(IconColumnInsertLeft, t('Insert column left'), () => insertColumn('left'))}
+  {@render action(IconColumnInsertRight, t('Insert column right'), () => insertColumn('right'))}
   {@render action(IconColumnRemove, t('Delete column'), () =>
     editor.chain().focus().deleteColumn().run()
   )}

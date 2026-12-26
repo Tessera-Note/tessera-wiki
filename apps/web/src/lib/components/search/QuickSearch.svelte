@@ -162,7 +162,7 @@
         {/each}
       </ul>
 
-      <div class="border-t border-border px-3 py-2 text-right">
+      <div class="border-t border-border px-3 py-2 text-end">
         <button
           class="text-xs text-text-muted hover:text-text hover:underline"
           type="button"

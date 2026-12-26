@@ -49,6 +49,7 @@
   import { onRealtime } from '$lib/features/realtime/socket';
   import { createTemplate } from '$lib/features/template/services/templates';
   import { downloadPdf, exportPagePdf, listFileTasks } from '$lib/features/page/services/pdf';
+  import { textDirection } from '$lib/i18n/direction';
   import { locale } from '$lib/stores/i18n.svelte';
   import type { Present } from '$lib/features/editor/presence';
   import type { PageData } from './$types';
@@ -312,7 +313,7 @@
 
 <svelte:head><title>{data.page.title ?? t('Untitled')} · Tessera</title></svelte:head>
 
-<div class:lg:mr-aside={sidePanel.open}>
+<div class:lg:me-aside={sidePanel.open}>
   <article data-route="page" class="mx-auto" class:max-w-3xl={!wide}>
     <div
       data-component="PageBar"
@@ -398,6 +399,7 @@
         />
         <IconButton
           icon={IconLayoutSidebarRight}
+          sided
           label={t('Details')}
           active={sidePanel.open && panelTab !== 'comments'}
           onclick={() => openPanel('history')}
@@ -414,12 +416,12 @@
 
         {#if moving}
           <div
-            class="absolute right-0 top-10 z-40 max-h-64 w-56 overflow-y-auto rounded-md border border-border bg-surface-raised py-1 shadow-lg"
+            class="absolute end-0 top-10 z-40 max-h-64 w-56 overflow-y-auto rounded-md border border-border bg-surface-raised py-1 shadow-lg"
             role="menu"
           >
             {#each data.spaces.filter((one) => one.id !== data.page.spaceId) as space (space.id)}
               <button
-                class="w-full truncate px-3 py-1.5 text-left text-sm hover:bg-surface-hover"
+                class="w-full truncate px-3 py-1.5 text-start text-sm hover:bg-surface-hover"
                 type="button"
                 role="menuitem"
                 disabled={busy}
@@ -435,7 +437,10 @@
       </div>
     </div>
 
-    <h1 class="relative mb-6 flex items-start gap-2">
+    <h1
+      class="relative mb-6 flex items-start gap-2"
+      dir={textDirection(heading ?? '') ?? undefined}
+    >
       {#if canEdit}
         <button
           class="mt-0.5 shrink-0 rounded text-3xl leading-tight hover:bg-surface-hover"

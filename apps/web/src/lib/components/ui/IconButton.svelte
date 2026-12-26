@@ -6,9 +6,17 @@
     label: string;
     active?: boolean;
     disabled?: boolean;
+    sided?: boolean;
     onclick?: () => void;
   };
-  const { icon: Icon, label, active = false, disabled = false, onclick }: Props = $props();
+  const {
+    icon: Icon,
+    label,
+    active = false,
+    disabled = false,
+    sided = false,
+    onclick
+  }: Props = $props();
 </script>
 
 <button
@@ -23,5 +31,5 @@
   {disabled}
   {onclick}
 >
-  <Icon size={18} stroke={1.7} />
+  <Icon class={sided ? 'rtl:-scale-x-100' : undefined} size={18} stroke={1.7} />
 </button>

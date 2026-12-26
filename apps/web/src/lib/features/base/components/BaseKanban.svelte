@@ -108,7 +108,7 @@
         </button>
         {#if picking}
           <div
-            class="absolute left-0 z-30 mt-1 w-56 rounded-md border border-border bg-surface-raised p-2 shadow-lg"
+            class="absolute start-0 z-30 mt-1 w-56 rounded-md border border-border bg-surface-raised p-2 shadow-lg"
           >
             {#each candidates as property (property.id)}
               <label class="flex items-center gap-2 px-1 py-1 text-sm">
@@ -142,7 +142,7 @@
 
         {#each inside as row (row.id)}
           <button
-            class="mb-2 block w-full cursor-pointer rounded border border-border bg-surface p-2 text-left text-sm"
+            class="mb-2 block w-full cursor-pointer rounded border border-border bg-surface p-2 text-start text-sm"
             type="button"
             draggable={editable}
             ondragstart={() => (dragged = row.id)}

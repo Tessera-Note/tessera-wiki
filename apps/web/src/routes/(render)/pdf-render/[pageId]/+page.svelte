@@ -52,7 +52,7 @@
   class="mx-auto max-w-3xl p-6 text-black"
 >
   {#if cut}
-    <p data-component="PrintCutNote" class="mb-6 border-l-2 border-black pl-3 text-sm">
+    <p data-component="PrintCutNote" class="mb-6 border-s-2 border-black ps-3 text-sm">
       {t(
         'This document contains {{included}} of {{total}} pages. The rest did not fit into one export.',
         {
@@ -73,7 +73,8 @@
           {/if}
           {#each one.chapters as chapter, level (level)}
             <li
-              style:padding-left="{(Math.min(chapter.level, 4) - (data.pages.length > 1 ? 0 : 1)) *
+              style:padding-inline-start="{(Math.min(chapter.level, 4) -
+                (data.pages.length > 1 ? 0 : 1)) *
                 12}px"
             >
               {chapter.text}
@@ -86,7 +87,7 @@
 
   {#each data.pages as one, index (one.pageId)}
     <article class:break-before-page={index > 0 || withContents}>
-      <h1 class="mb-4 text-3xl font-semibold">{one.title ?? ''}</h1>
+      <h1 class="mb-4 text-3xl font-semibold" dir="auto">{one.title ?? ''}</h1>
       <PageBody content={one.content} onready={() => (painted += 1)} />
     </article>
   {/each}

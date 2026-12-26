@@ -20,11 +20,12 @@
   import type { Editor } from '@tiptap/core';
   import { locale } from '$lib/stores/i18n.svelte';
   import { HIGHLIGHT_COLORS, TEXT_COLORS } from '../colors';
+  import { place } from './place';
 
   type Props = {
     editor: Editor;
     tick: number;
-    at: { left: number; top: number; bottom: number };
+    at: { left: number; rtl?: boolean; top: number; bottom: number };
     onlink: () => void;
     oncomment: () => void;
   };
@@ -61,7 +62,7 @@
 <div
   data-component="BubbleMenu"
   class="fixed z-9 rounded-md border border-border bg-surface-raised shadow-lg"
-  style:left="{at.left}px"
+  use:place={at}
   style:top={flipped ? 'auto' : `${at.bottom + 8}px`}
   style:bottom={flipped ? `${window.innerHeight - at.top + 8}px` : 'auto'}
 >

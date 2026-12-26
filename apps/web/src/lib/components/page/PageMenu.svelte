@@ -55,13 +55,13 @@
 
 <div
   data-component="PageMenu"
-  class="absolute right-0 z-40 mt-1 w-56 rounded-md border border-border bg-surface-raised py-1 shadow-lg"
+  class="absolute end-0 z-40 mt-1 w-56 rounded-md border border-border bg-surface-raised py-1 shadow-lg"
   role="menu"
   tabindex="-1"
   onpointerdown={(event) => event.stopPropagation()}
 >
   <button
-    class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-hover"
+    class="flex w-full items-center gap-2 px-3 py-1.5 text-start text-sm hover:bg-surface-hover"
     type="button"
     role="menuitem"
     disabled={busy}
@@ -75,7 +75,7 @@
     {favorite ? t('Remove from favorites') : t('Add to favorites')}
   </button>
   <button
-    class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-hover"
+    class="flex w-full items-center gap-2 px-3 py-1.5 text-start text-sm hover:bg-surface-hover"
     type="button"
     role="menuitem"
     disabled={busy}
@@ -87,7 +87,7 @@
 
   {#if canEdit}
     <button
-      class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-hover"
+      class="flex w-full items-center gap-2 px-3 py-1.5 text-start text-sm hover:bg-surface-hover"
       type="button"
       role="menuitem"
       disabled={busy}
@@ -97,7 +97,7 @@
       {t('New subpage')}
     </button>
     <button
-      class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-hover"
+      class="flex w-full items-center gap-2 px-3 py-1.5 text-start text-sm hover:bg-surface-hover"
       type="button"
       role="menuitem"
       disabled={busy}
@@ -109,7 +109,7 @@
 
     {#if targets.length > 0}
       <button
-        class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-hover"
+        class="flex w-full items-center gap-2 px-3 py-1.5 text-start text-sm hover:bg-surface-hover"
         type="button"
         role="menuitem"
         aria-expanded={copying}
@@ -126,7 +126,7 @@
         <div class="max-h-48 overflow-y-auto border-y border-border py-1">
           {#each targets as space (space.id)}
             <button
-              class="w-full truncate px-8 py-1 text-left text-sm hover:bg-surface-hover"
+              class="w-full truncate px-8 py-1 text-start text-sm hover:bg-surface-hover"
               type="button"
               role="menuitem"
               disabled={busy}
@@ -139,7 +139,7 @@
       {/if}
 
       <button
-        class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-hover"
+        class="flex w-full items-center gap-2 px-3 py-1.5 text-start text-sm hover:bg-surface-hover"
         type="button"
         role="menuitem"
         aria-expanded={moving}
@@ -156,7 +156,7 @@
         <div class="max-h-48 overflow-y-auto border-y border-border py-1">
           {#each targets as space (space.id)}
             <button
-              class="w-full truncate px-8 py-1 text-left text-sm hover:bg-surface-hover"
+              class="w-full truncate px-8 py-1 text-start text-sm hover:bg-surface-hover"
               type="button"
               role="menuitem"
               disabled={busy}
@@ -195,7 +195,7 @@
       </div>
     {:else}
       <button
-        class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-danger hover:bg-surface-hover"
+        class="flex w-full items-center gap-2 px-3 py-1.5 text-start text-sm text-danger hover:bg-surface-hover"
         type="button"
         role="menuitem"
         disabled={busy}

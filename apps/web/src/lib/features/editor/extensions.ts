@@ -63,6 +63,7 @@ import scala from 'highlight.js/lib/languages/scala';
 import { common, createLowlight } from 'lowlight';
 import { AutoJoiner } from './extensions/auto-joiner';
 import { CleanStyles } from './extensions/clean-styles';
+import { DocumentDirection } from './extensions/direction';
 import { MarkdownClipboard } from './extensions/markdown-clipboard';
 import { EmbedPaste } from './extensions/embed-paste';
 import { Extension, isNodeEmpty, type AnyExtension } from '@tiptap/core';
@@ -244,6 +245,7 @@ export function editorExtensions(translate: Translate = (key) => key): AnyExtens
     TableCell,
     TableRow,
     TableHeader,
+    DocumentDirection,
     TableDndExtension,
     TableHandleCommandsExtension,
     TableHeaderPin,

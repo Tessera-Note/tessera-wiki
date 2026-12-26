@@ -48,6 +48,7 @@
   <div data-component="ChatMessage" data-role="user" class="mb-4 flex justify-end">
     <div
       class="max-w-[75%] whitespace-pre-wrap break-words rounded-[18px] bg-surface-hover px-4 py-2.5 text-[15px] leading-relaxed text-text"
+      dir="auto"
     >
       {content}
     </div>
@@ -58,7 +59,7 @@
 
     {#if content}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="chat-answer text-[15px] leading-relaxed" onclick={follow}>
+      <div class="chat-answer text-[15px] leading-relaxed" dir="auto" onclick={follow}>
         {@html answerHtml(content)}
       </div>
     {/if}
@@ -72,7 +73,7 @@
       {/if}
       <span
         aria-hidden="true"
-        class="ml-px inline-block h-4 w-0.5 animate-pulse bg-text align-text-bottom"
+        class="ms-px inline-block h-4 w-0.5 animate-pulse bg-text align-text-bottom"
       ></span>
     {:else if content}
       <div class="mt-1">

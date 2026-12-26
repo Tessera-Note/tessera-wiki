@@ -169,7 +169,7 @@
 {/if}
 
 <div class="card-soft mb-4 overflow-x-auto rounded-md border border-border bg-surface-raised">
-  <table data-component="BaseTable" class="w-full text-left text-sm">
+  <table data-component="BaseTable" class="w-full text-start text-sm">
     <thead class="border-b border-border text-text-muted">
       <tr>
         {#if editable}
@@ -261,7 +261,7 @@
               />
             </td>
           {/each}
-          <td class="w-0 whitespace-nowrap p-2 text-right">
+          <td class="w-0 whitespace-nowrap p-2 text-end">
             <span
               class="flex justify-end gap-1 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100"
             >

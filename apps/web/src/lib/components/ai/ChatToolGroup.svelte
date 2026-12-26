@@ -35,7 +35,7 @@
       aria-expanded={expanded}
       onclick={() => (expanded = !expanded)}
     >
-      <span aria-hidden="true" class={running ? 'animate-spin' : ''}>
+      <span aria-hidden="true" class={running ? 'animate-spin' : 'inline-block rtl:-scale-x-100'}>
         {running ? '◌' : expanded ? '▾' : '▸'}
       </span>
       <span class="font-medium">
@@ -44,7 +44,7 @@
     </button>
 
     {#if expanded}
-      <div class="mt-1 flex flex-col gap-0.5 pl-3.5">
+      <div class="mt-1 flex flex-col gap-0.5 ps-3.5">
         {#each steps as step, index (step.id ?? index)}
           {@const key = String(step.id ?? index)}
           <div>
@@ -55,12 +55,12 @@
               onclick={() => toggle(key)}
             >
               <span aria-hidden="true" class="w-2 text-center opacity-60">·</span>
-              <span aria-hidden="true">{opened[key] ? '▾' : '▸'}</span>
+              <span aria-hidden="true" class="rtl:-scale-x-100">{opened[key] ? '▾' : '▸'}</span>
               <span>{toolLabel(step.name, t)}</span>
             </button>
             {#if opened[key]}
               <pre
-                class="ml-4 mt-1 overflow-x-auto whitespace-pre-wrap rounded bg-surface-hover px-2.5 py-1.5 text-[11px] leading-relaxed text-text-muted">{details(
+                class="ms-4 mt-1 overflow-x-auto whitespace-pre-wrap rounded bg-surface-hover px-2.5 py-1.5 text-[11px] leading-relaxed text-text-muted">{details(
                   step
                 )}</pre>
             {/if}

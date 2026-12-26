@@ -24,11 +24,12 @@
     dragging = true;
 
     const startX = event.clientX;
+    const side = getComputedStyle(host).direction === 'rtl' ? -1 : 1;
     const startWidth = host.getBoundingClientRect().width;
     let latest = startWidth;
 
     function move(step: PointerEvent) {
-      latest = Math.max(120, startWidth + (step.clientX - startX));
+      latest = Math.max(120, startWidth + side * (step.clientX - startX));
       host.style.width = `${latest}px`;
     }
 
@@ -75,7 +76,7 @@
 
   {#if editable && (kind === 'image' || kind === 'video' || kind === 'pdf')}
     <button
-      class="absolute bottom-1 right-1 h-4 w-4 cursor-ew-resize rounded-sm border border-border bg-surface-raised opacity-70 hover:opacity-100"
+      class="absolute bottom-1 end-1 h-4 w-4 cursor-ew-resize rounded-sm border border-border bg-surface-raised opacity-70 hover:opacity-100"
       class:opacity-100={dragging}
       type="button"
       aria-label={t('Full width')}

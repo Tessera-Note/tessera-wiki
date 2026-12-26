@@ -126,7 +126,7 @@
   {/if}
 
   <div class="card-soft rounded-md border border-border bg-surface-raised">
-    <table data-component="GroupTable" class="w-full text-left text-sm">
+    <table data-component="GroupTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
           <th class="p-3 font-medium">{t('Group name')}</th>
@@ -153,7 +153,7 @@
               {/if}
             </td>
             <td class="p-3 text-text-muted">{group.memberCount}</td>
-            <td class="p-3 text-right">
+            <td class="p-3 text-end">
               {#if admin && !group.isDefault && !group.directorySource}
                 <Confirm
                   label={t('Delete')}

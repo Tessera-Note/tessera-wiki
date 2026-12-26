@@ -27,6 +27,7 @@
   import { EMOJI, MENTION, SLASH } from './suggest';
   import { Suggest } from './menus/suggest.svelte';
   import InsertMenu from './menus/InsertMenu.svelte';
+  import { runsLeft } from './menus/place';
   import SuggestMenu from './menus/SuggestMenu.svelte';
 
   type Props = {
@@ -45,7 +46,12 @@
   let ready = $state<TiptapEditor | null>(null);
   let ticks = $state(0);
   let suggest = $state<Suggest | null>(null);
-  let inserting = $state<{ left: number; top: number; bottom: number } | null>(null);
+  let inserting = $state<{
+    left: number;
+    rtl?: boolean;
+    top: number;
+    bottom: number;
+  } | null>(null);
 
   export function content(): unknown {
     return editor?.getJSON() ?? null;
@@ -218,7 +224,8 @@
         aria-label={t('Insert block')}
         onclick={(event) => {
           const box = event.currentTarget.getBoundingClientRect();
-          inserting = { left: box.left, top: box.top, bottom: box.bottom };
+          const rtl = runsLeft(event.currentTarget);
+          inserting = { left: rtl ? box.right : box.left, rtl, top: box.top, bottom: box.bottom };
         }}
       >
         <IconPlus size={17} stroke={1.7} />

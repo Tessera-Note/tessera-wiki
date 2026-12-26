@@ -71,7 +71,7 @@
       >
         <div class="min-w-0">
           <a class="block truncate font-medium" href="/s/{favorite.spaceSlug}/p/{favorite.slugId}">
-            {#if favorite.icon}<span class="mr-1">{favorite.icon}</span>{/if}
+            {#if favorite.icon}<span class="me-1">{favorite.icon}</span>{/if}
             {favorite.title ?? (favorite.isBase ? t('Untitled base') : t('Untitled'))}
           </a>
           <a

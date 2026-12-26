@@ -46,7 +46,7 @@
     <div class="pointer-events-auto relative">
       {#if open}
         <div
-          class="absolute bottom-11 right-0 max-h-72 w-64 overflow-y-auto rounded-md border border-border bg-surface-raised py-1 shadow-lg"
+          class="absolute bottom-11 end-0 max-h-72 w-64 overflow-y-auto rounded-md border border-border bg-surface-raised py-1 shadow-lg"
           role="menu"
         >
           <p class="px-3 pb-1 pt-1.5 text-xs font-medium text-text-muted">
@@ -57,7 +57,7 @@
               <span class="flex shrink-0 rounded-full" style="box-shadow: 0 0 0 2px {one.color}">
                 <Avatar src={one.avatarUrl} name={one.name} size={24} />
               </span>
-              <span class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-sm">
+              <span class="min-w-0 flex-1 truncate text-sm">
                 {one.name}
               </span>
               {#if one.tabs > 1}
@@ -71,7 +71,7 @@
       {/if}
 
       <button
-        class="flex items-center gap-1.5 rounded-full border border-border bg-surface-raised py-1 pl-2 pr-3 shadow-sm hover:bg-surface-hover"
+        class="flex items-center gap-1.5 rounded-full border border-border bg-surface-raised py-1 ps-2 pe-3 shadow-sm hover:bg-surface-hover"
         type="button"
         title={t('On this page right now')}
         aria-label={t('On this page right now')}
@@ -81,7 +81,7 @@
         <span class="flex items-center">
           {#each visible as one (one.id)}
             <span
-              class="-ml-1.5 flex rounded-full first:ml-0"
+              class="-ms-1.5 flex rounded-full first:ms-0"
               style="box-shadow: 0 0 0 2px {one.color}"
               title={one.name}
             >

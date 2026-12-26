@@ -108,7 +108,7 @@
 
   {#if open}
     <span
-      class="absolute left-0 top-full z-50 mt-1 block w-56 rounded-md border border-border bg-surface-raised p-2 shadow-lg"
+      class="absolute start-0 top-full z-50 mt-1 block w-56 rounded-md border border-border bg-surface-raised p-2 shadow-lg"
       role="dialog"
       aria-label={t('Status')}
     >

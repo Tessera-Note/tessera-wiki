@@ -385,12 +385,12 @@
     {#if hints.length > 0}
       <ul
         data-component="MentionHints"
-        class="absolute bottom-full left-2 right-2 z-20 mb-1 max-h-60 overflow-y-auto rounded-md border border-border bg-surface-raised py-1 shadow-lg"
+        class="absolute bottom-full start-2 end-2 z-20 mb-1 max-h-60 overflow-y-auto rounded-md border border-border bg-surface-raised py-1 shadow-lg"
       >
         {#each hints as hit, at (hit.id)}
           <li>
             <button
-              class="block w-full truncate px-3 py-1.5 text-left text-sm hover:bg-surface-hover"
+              class="block w-full truncate px-3 py-1.5 text-start text-sm hover:bg-surface-hover"
               class:bg-surface-active={at === highlighted}
               type="button"
               onmousedown={(event) => {

@@ -250,7 +250,7 @@
   {#if newer && data.version}
     <p class="mt-1 text-sm text-text-muted">
       {t('{{latestVersion}} is available', { latestVersion: newer })}
-      <a class="ml-2 hover:underline" href={data.version.releaseUrl}>{t('Release notes')}</a>
+      <a class="ms-2 hover:underline" href={data.version.releaseUrl}>{t('Release notes')}</a>
     </p>
   {/if}
 {/snippet}

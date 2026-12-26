@@ -65,7 +65,7 @@
 
 <div
   data-component="BaseRowCard"
-  class="fixed inset-y-0 right-0 z-40 w-full max-w-md overflow-y-auto border-l border-border bg-surface-raised p-4 shadow-lg"
+  class="fixed inset-y-0 end-0 z-40 w-full max-w-md overflow-y-auto border-s border-border bg-surface-raised p-4 shadow-lg"
   role="dialog"
   aria-label={title}
 >

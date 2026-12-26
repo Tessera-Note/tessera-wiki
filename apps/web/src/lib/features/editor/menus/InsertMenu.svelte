@@ -4,11 +4,12 @@
   import { blockActions } from '../actions';
   import { blockIcon } from '../block-icons';
   import { BLOCKS, findBlocks, type Block, type BlockContext } from '../blocks';
+  import { place } from './place';
 
   type Props = {
     editor: Editor;
     pageId: string;
-    at: { left: number; top: number; bottom: number };
+    at: { left: number; rtl?: boolean; top: number; bottom: number };
     blocks?: readonly Block[];
     fail: (error: unknown) => void;
     onclose: () => void;
@@ -55,7 +56,7 @@
 <div
   data-component="InsertMenu"
   class="fixed z-50 flex max-h-96 w-72 flex-col rounded-md border border-border bg-surface-raised shadow-lg"
-  style:left="{at.left}px"
+  use:place={at}
   style:top={flipped ? 'auto' : `${at.bottom + 4}px`}
   style:bottom={flipped ? `${window.innerHeight - at.top + 4}px` : 'auto'}
 >
@@ -79,7 +80,7 @@
         {#each items as block (block.id)}
           {@const Icon = blockIcon(block.id)}
           <button
-            class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-text hover:bg-surface-hover"
+            class="flex w-full items-center gap-2 px-3 py-1.5 text-start text-sm text-text hover:bg-surface-hover"
             type="button"
             onclick={() => pick(block.id)}
           >

@@ -6,13 +6,14 @@
   import CommentEditor from '../CommentEditor.svelte';
   import { createComment } from '$lib/features/page/services/comments';
   import { locale } from '$lib/stores/i18n.svelte';
+  import { place } from './place';
 
   type Props = {
     editor: Editor;
     pageId: string;
     spaceId?: string | null;
     userId?: string | null;
-    at: { left: number; bottom: number };
+    at: { left: number; rtl?: boolean; bottom: number };
     onclose: () => void;
   };
   const { editor, pageId, spaceId = null, userId = null, at, onclose }: Props = $props();
@@ -67,12 +68,12 @@
 <form
   data-component="CommentBox"
   class="fixed z-50 w-72 rounded-md border border-border bg-surface-raised p-2 shadow-lg"
-  style:left="{at.left}px"
+  use:place={at}
   style:top="{at.bottom + 8}px"
   onsubmit={submit}
 >
   {#if quote}
-    <p class="mb-2 line-clamp-3 border-l-2 border-accent pl-2 text-xs text-text-muted">{quote}</p>
+    <p class="mb-2 line-clamp-3 border-s-2 border-accent ps-2 text-xs text-text-muted">{quote}</p>
   {/if}
   <div class="mb-2">
     <CommentEditor

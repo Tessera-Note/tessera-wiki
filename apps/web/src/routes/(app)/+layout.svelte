@@ -284,8 +284,9 @@
 
   <aside
     data-component="AppSidebar"
-    class="fixed bottom-0 left-0 top-header z-30 w-sidebar overflow-y-auto bg-surface-muted p-4 transition-transform lg:translate-x-0"
+    class="fixed bottom-0 start-0 top-header z-30 w-sidebar overflow-y-auto bg-surface-muted p-4 transition-transform lg:translate-x-0"
     class:-translate-x-full={!sideOpen}
+    class:max-lg:rtl:translate-x-full={!sideOpen}
   >
     {#if inSettings}
       <nav data-component="SettingsNav" class="space-y-0.5">
@@ -359,11 +360,11 @@
               </div>
             {:else}
               <div
-                class="group flex min-h-[30px] items-center rounded pr-1 hover:bg-surface-hover"
+                class="group flex min-h-[30px] items-center rounded pe-1 hover:bg-surface-hover"
                 class:bg-surface-active={page.params.chatId === chat.id}
               >
                 <a
-                  class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap px-2.5 text-sm text-text-muted hover:text-text"
+                  class="min-w-0 flex-1 truncate px-2.5 text-sm text-text-muted hover:text-text"
                   class:text-text={page.params.chatId === chat.id}
                   href="/ai/{chat.id}"
                 >
@@ -474,7 +475,7 @@
     ></button>
   {/if}
 
-  <main class="min-w-0 pt-header lg:ml-sidebar">
+  <main class="min-w-0 pt-header lg:ms-sidebar">
     <div class={inSettings ? 'mx-auto max-w-[900px] p-4 pb-20' : 'p-4'}>
       {#if licenseNotice}
         <p
@@ -483,7 +484,7 @@
           role="status"
         >
           {licenseNotice}
-          <a class="ml-2 font-medium text-accent hover:underline" href="/settings/license">
+          <a class="ms-2 font-medium text-accent hover:underline" href="/settings/license">
             {t('License')}
           </a>
         </p>

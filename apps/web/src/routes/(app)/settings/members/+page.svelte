@@ -152,7 +152,7 @@
   </div>
 
   <div class="mb-8 card-soft rounded-md border border-border bg-surface-raised">
-    <table data-component="MemberTable" class="w-full text-left text-sm">
+    <table data-component="MemberTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
           <th class="p-3 font-medium">{t('Name')}</th>
@@ -193,7 +193,7 @@
             <td class="p-3 text-text-muted">
               {member.deactivatedAt ? t('Deactivated') : t('Active')}
             </td>
-            <td class="p-3 text-right">
+            <td class="p-3 text-end">
               <span class="inline-flex flex-wrap items-center justify-end gap-2">
                 <Button
                   variant="quiet"

@@ -73,7 +73,7 @@
 <div data-component="DocumentBody">
   <div bind:this={host}></div>
   {#if !mounted && waited}
-    <div class="tessera-doc whitespace-pre-wrap">
+    <div class="tessera-doc whitespace-pre-wrap" dir={text ? 'auto' : undefined}>
       {#if text}
         {text}
       {:else}

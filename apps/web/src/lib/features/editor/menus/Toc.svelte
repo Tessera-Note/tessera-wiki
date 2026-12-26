@@ -51,9 +51,9 @@
   {:else}
     <ul class="space-y-1 text-sm">
       {#each entries as entry (entry.id)}
-        <li style:padding-left="{(Math.min(entry.level, 4) - 1) * 12}px">
+        <li style:padding-inline-start="{(Math.min(entry.level, 4) - 1) * 12}px">
           <button
-            class="text-left text-text-muted hover:text-text"
+            class="text-start text-text-muted hover:text-text"
             type="button"
             onclick={() => jump(entry)}
           >

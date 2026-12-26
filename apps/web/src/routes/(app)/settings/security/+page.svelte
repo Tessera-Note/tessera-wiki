@@ -161,7 +161,7 @@
       <p class="mb-4 text-sm text-text-muted">
         {t('Backup codes')}: {data.status.backupCodesLeft}
         {#if data.status.backupCodesLow}
-          <span class="ml-1 text-danger">
+          <span class="ms-1 text-danger">
             {t('Few backup codes left. Regenerate them while you can still sign in.')}
           </span>
         {/if}
@@ -213,7 +213,7 @@
   <h2 class="mb-2 mt-8 text-xl font-semibold">{t('Active sessions')}</h2>
 
   <div class="card-soft mb-4 rounded-md border border-border bg-surface-raised">
-    <table data-component="SessionTable" class="w-full text-left text-sm">
+    <table data-component="SessionTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
           <th class="p-3 font-medium">{t('Device Name')}</th>
@@ -228,7 +228,7 @@
             <td class="p-3">
               <span class="font-medium">{one.deviceName ?? t('Unknown device')}</span>
               {#if one.isCurrent}
-                <span class="ml-2 rounded bg-surface px-2 py-0.5 text-xs text-text-muted">
+                <span class="ms-2 rounded bg-surface px-2 py-0.5 text-xs text-text-muted">
                   {t('This Device')}
                 </span>
               {/if}
@@ -238,7 +238,7 @@
             </td>
             <td class="p-3 text-text-muted">{when(one.createdAt)}</td>
             <td class="p-3 text-text-muted">{when(one.lastActiveAt)}</td>
-            <td class="p-3 text-right">
+            <td class="p-3 text-end">
               {#if !one.isCurrent}
                 <Confirm
                   label={t('Log out')}

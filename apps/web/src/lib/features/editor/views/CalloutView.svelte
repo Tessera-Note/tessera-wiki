@@ -135,7 +135,7 @@
 
   {#if choosing}
     <div
-      class="absolute left-2 top-full z-50 mt-1 flex items-center gap-1 rounded-md border border-border bg-surface-raised p-1 shadow-lg"
+      class="absolute start-2 top-full z-50 mt-1 flex items-center gap-1 rounded-md border border-border bg-surface-raised p-1 shadow-lg"
       role="dialog"
       aria-label={t('Callout')}
     >
@@ -166,7 +166,7 @@
   {/if}
 
   {#if picking}
-    <div class="absolute left-2 top-full z-50 mt-1">
+    <div class="absolute start-2 top-full z-50 mt-1">
       <EmojiPicker
         current={custom || null}
         onpick={setIcon}

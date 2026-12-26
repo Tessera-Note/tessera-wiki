@@ -140,7 +140,7 @@
         </div>
 
         {#if comment.selection}
-          <p class="mb-2 line-clamp-3 border-l-2 border-accent pl-2 text-xs text-text-muted">
+          <p class="mb-2 line-clamp-3 border-s-2 border-accent ps-2 text-xs text-text-muted">
             {comment.selection}
           </p>
         {/if}

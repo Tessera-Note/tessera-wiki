@@ -107,7 +107,7 @@
             {row.title ?? (row.isBase ? t('Untitled base') : t('Untitled'))}
           </span>
           <span class="shrink-0 text-xs text-text-muted">
-            {row.spaceName ?? ''}{row.when ? ` · ${row.when}` : ''}
+            <bdi>{row.spaceName ?? ''}</bdi>{row.when ? ` · ${row.when}` : ''}
           </span>
         </a>
       </li>

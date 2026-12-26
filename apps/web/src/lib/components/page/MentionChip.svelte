@@ -88,7 +88,7 @@
     {href}
     title={pageClosed ? t("You don't have access to this page.") : undefined}
   >
-    {#if icon}<span class="mr-0.5">{icon}</span>{:else}<IconFileDescription
+    {#if icon}<span class="me-0.5">{icon}</span>{:else}<IconFileDescription
         size={14}
         class="mb-0.5 inline"
       />{/if}{shown}
@@ -105,6 +105,7 @@
   <span
     data-component="MentionChip"
     class="rounded bg-accent-soft px-1 py-0.5 text-sm {userDim ? 'text-muted' : 'text-accent'}"
+    dir="auto"
     title={userTitle}
   >
     @{userGone ? t('Deleted user') : shown}

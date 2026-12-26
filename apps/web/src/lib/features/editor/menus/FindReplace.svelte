@@ -143,7 +143,7 @@
   </button>
 
   <button
-    class="ml-auto flex h-8 w-8 items-center justify-center rounded text-text-muted hover:bg-surface-hover hover:text-text"
+    class="ms-auto flex h-8 w-8 items-center justify-center rounded text-text-muted hover:bg-surface-hover hover:text-text"
     type="button"
     title={t('Close')}
     aria-label={t('Close')}

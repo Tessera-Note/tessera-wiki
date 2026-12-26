@@ -67,6 +67,7 @@
     rows="1"
     aria-label={t('Page title')}
     placeholder={t('Untitled')}
+    dir={value ? 'auto' : undefined}
     bind:this={field}
     bind:value
     oninput={onInput}
@@ -74,5 +75,6 @@
     onblur={flush}
   ></textarea>
 {:else}
-  <span class="text-3xl font-semibold leading-tight">{title ?? t('Untitled')}</span>
+  <span class="block text-3xl font-semibold leading-tight" dir="auto">{title ?? t('Untitled')}</span
+  >
 {/if}

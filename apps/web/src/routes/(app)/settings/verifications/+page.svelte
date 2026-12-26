@@ -164,7 +164,7 @@
   </div>
 
   <div class="card-soft rounded-md border border-border bg-surface-raised">
-    <table data-component="VerificationTable" class="w-full text-left text-sm">
+    <table data-component="VerificationTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
           <th class="p-3 font-medium">{t('Page')}</th>
@@ -178,7 +178,7 @@
           <tr class="border-b border-border last:border-0">
             <td class="p-3">
               <a class="font-medium hover:underline" href="/s/{row.spaceSlug}/p/{row.pageSlugId}">
-                {#if row.pageIcon}<span class="mr-1">{row.pageIcon}</span>{/if}
+                {#if row.pageIcon}<span class="me-1">{row.pageIcon}</span>{/if}
                 {row.pageTitle ?? t('Untitled')}
               </a>
               <p class="text-xs text-text-muted">{row.spaceName ?? row.spaceSlug}</p>

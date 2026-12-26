@@ -68,9 +68,9 @@
   {:else}
     <ul class="space-y-1 text-sm">
       {#each entries as entry, index (index)}
-        <li style:padding-left="{(Math.min(entry.level, 4) - 1) * 12}px">
+        <li style:padding-inline-start="{(Math.min(entry.level, 4) - 1) * 12}px">
           <button
-            class="block w-full overflow-hidden text-ellipsis whitespace-nowrap border-l-2 pl-2 text-left"
+            class="block w-full truncate border-s-2 ps-2 text-start"
             class:border-transparent={active !== index}
             class:text-text-muted={active !== index}
             class:border-accent={active === index}

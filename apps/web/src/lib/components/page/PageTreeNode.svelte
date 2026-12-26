@@ -202,7 +202,7 @@
   const highlighted = $derived(drag.overId === node.id && drag.pageId !== node.id);
 </script>
 
-<div data-component="PageTreeNode" style="padding-left: {depth === 0 ? 0 : 12}px">
+<div data-component="PageTreeNode" style="padding-inline-start: {depth === 0 ? 0 : 12}px">
   <div
     bind:this={row}
     class="group relative flex items-center gap-1 rounded"
@@ -225,7 +225,7 @@
       <span class="w-5 shrink-0" aria-hidden="true"></span>
     {:else}
       <button
-        class="w-5 shrink-0 rounded text-xs text-text-muted hover:bg-surface-muted"
+        class="w-5 shrink-0 rounded text-xs text-text-muted hover:bg-surface-muted rtl:-scale-x-100"
         type="button"
         aria-label={open ? t('Collapse') : t('Expand')}
         aria-expanded={open}
@@ -279,12 +279,12 @@
   </div>
 
   {#if failure}
-    <p class="py-1 pl-8 text-xs text-danger" role="alert">{failure}</p>
+    <p class="py-1 ps-8 text-xs text-danger" role="alert">{failure}</p>
   {/if}
 
   {#if open}
     {#if loading}
-      <p class="py-1 pl-8 text-xs text-text-muted">{t('Loading...')}</p>
+      <p class="py-1 ps-8 text-xs text-text-muted">{t('Loading...')}</p>
     {:else if children && children.length > 0}
       {#each children as child (child.id)}
         <PageTreeNode
@@ -301,7 +301,7 @@
         />
       {/each}
     {:else}
-      <p class="py-1 pl-8 text-xs text-text-muted">{t('No pages inside')}</p>
+      <p class="py-1 ps-8 text-xs text-text-muted">{t('No pages inside')}</p>
     {/if}
   {/if}
 </div>

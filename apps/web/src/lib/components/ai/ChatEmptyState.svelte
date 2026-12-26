@@ -22,7 +22,7 @@
   </p>
   <h1 class="mb-8 text-2xl font-semibold">{t('What can I help you with?')}</h1>
 
-  <div class="w-full max-w-[600px] text-left">
+  <div class="w-full max-w-[600px] text-start">
     <h2 class="mb-2 text-xs font-medium uppercase tracking-wide text-text-muted">
       {t('Get started')}
     </h2>
@@ -30,7 +30,7 @@
       {#each suggestions as one (one.label)}
         <button
           type="button"
-          class="rounded-md border border-border px-4 py-2.5 text-left text-sm text-text-muted transition-colors hover:border-border-input hover:bg-surface-hover hover:text-text"
+          class="rounded-md border border-border px-4 py-2.5 text-start text-sm text-text-muted transition-colors hover:border-border-input hover:bg-surface-hover hover:text-text"
           onclick={() => onpick(one.prompt)}
         >
           {one.label}

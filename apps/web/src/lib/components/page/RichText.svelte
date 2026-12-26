@@ -39,16 +39,16 @@
     {/snippet}
 
     {#if line.block === 'quote'}
-      <blockquote class="my-1 border-l-2 border-border pl-2 text-text-muted">
+      <blockquote dir="auto" class="my-1 border-s-2 border-border ps-2 text-text-muted">
         {@render pieces()}
       </blockquote>
     {:else if line.block === 'code'}
       <pre
         class="my-1 overflow-x-auto rounded bg-surface-hover px-2 py-1 font-mono text-xs">{@render pieces()}</pre>
     {:else if line.block === 'item'}
-      <p class="my-0.5 pl-4">• {@render pieces()}</p>
+      <p class="my-0.5 ps-4" dir="auto">• {@render pieces()}</p>
     {:else}
-      <p class="my-0.5">{@render pieces()}</p>
+      <p class="my-0.5" dir="auto">{@render pieces()}</p>
     {/if}
   {/each}
 </div>

@@ -47,7 +47,7 @@
       </button>
       {#if opened}
         <div
-          class="absolute left-0 top-8 z-40 max-h-64 w-64 overflow-y-auto rounded-md border border-border bg-surface-raised py-1 shadow-lg"
+          class="absolute start-0 top-8 z-40 max-h-64 w-64 overflow-y-auto rounded-md border border-border bg-surface-raised py-1 shadow-lg"
           role="menu"
         >
           {#each hidden as crumb (crumb.id)}

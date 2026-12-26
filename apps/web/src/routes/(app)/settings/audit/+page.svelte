@@ -149,7 +149,7 @@
   </div>
 
   <div class="mb-4 card-soft rounded-md border border-border bg-surface-raised">
-    <table data-component="AuditTable" class="w-full text-left text-sm">
+    <table data-component="AuditTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
           <th class="p-3 font-medium">{t('Date')}</th>
@@ -173,7 +173,7 @@
             <td class="p-3 text-text-muted">
               {row.resourceType ? t(resourceLabel(row.resourceType)) : ''}
             </td>
-            <td class="p-3 text-right">
+            <td class="p-3 text-end">
               {#if details}
                 <button
                   class="rounded px-2 py-1 text-xs text-text-muted hover:bg-surface-hover hover:text-text"

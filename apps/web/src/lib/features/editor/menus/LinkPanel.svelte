@@ -3,10 +3,11 @@
   import { untrack } from 'svelte';
   import type { Editor } from '@tiptap/core';
   import { locale } from '$lib/stores/i18n.svelte';
+  import { place } from './place';
 
   type Props = {
     editor: Editor;
-    at: { left: number; bottom: number };
+    at: { left: number; rtl?: boolean; bottom: number };
     existing: string | null;
     onclose: () => void;
   };
@@ -59,7 +60,7 @@
 <div
   data-component="LinkPanel"
   class="fixed z-50 flex items-center gap-1 rounded-md border border-border bg-surface-raised p-1 shadow-lg"
-  style:left="{at.left}px"
+  use:place={at}
   style:top="{at.bottom + 8}px"
 >
   <input

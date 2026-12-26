@@ -57,7 +57,7 @@
       <li class="card-soft rounded-md border border-border bg-surface-raised p-5">
         <a class="block" href="/s/{page.spaceSlug}/p/{page.slugId}">
           <span class="block truncate font-medium">
-            {#if page.icon}<span class="mr-1">{page.icon}</span>{/if}
+            {#if page.icon}<span class="me-1">{page.icon}</span>{/if}
             {page.title ?? t('Untitled')}
           </span>
           <span class="mt-1 block text-xs text-text-muted">

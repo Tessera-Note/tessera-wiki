@@ -117,7 +117,9 @@
 
   {#if editing}
     <span
-      class="absolute left-0 top-full z-50 mt-1 flex w-96 max-w-[80vw] items-start gap-1 rounded-md border border-border bg-surface-raised p-2 text-left shadow-lg"
+      class="absolute top-full z-50 mt-1 flex w-96 max-w-[80vw] items-start gap-1 rounded-md border border-border bg-surface-raised p-2 text-start shadow-lg"
+      style:left="var(--formula-left, 0)"
+      style:right="var(--formula-right, auto)"
       role="dialog"
       aria-label={display ? t('Math block') : t('Math inline')}
     >

@@ -58,14 +58,14 @@
 
 <div
   data-component="PageExport"
-  class="absolute right-0 top-10 z-40 w-72 rounded-md border border-border bg-surface-raised p-3 shadow-lg"
+  class="absolute end-0 top-10 z-40 w-72 rounded-md border border-border bg-surface-raised p-3 shadow-lg"
   role="dialog"
   aria-label={t('Export')}
 >
   <div class="mb-2 flex items-center">
     <p class="text-sm font-medium">{t('Export')}</p>
     <button
-      class="ml-auto flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-surface-hover"
+      class="ms-auto flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-surface-hover"
       type="button"
       title={t('Close')}
       aria-label={t('Close')}

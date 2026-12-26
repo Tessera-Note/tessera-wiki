@@ -60,7 +60,7 @@
   {#if value}
     <div class="flex items-center gap-2">
       <span
-        class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap rounded border border-border bg-surface px-2 py-1 text-sm"
+        class="min-w-0 flex-1 truncate rounded border border-border bg-surface px-2 py-1 text-sm"
       >
         {value.title ?? t('Untitled')}
       </span>
@@ -94,7 +94,7 @@
         {#each hits as hit (hit.id)}
           <li>
             <button
-              class="block w-full overflow-hidden text-ellipsis whitespace-nowrap px-2 py-1 text-left hover:bg-surface-hover"
+              class="block w-full truncate px-2 py-1 text-start hover:bg-surface-hover"
               type="button"
               onclick={() => onpick({ id: hit.id, title: hit.title })}
             >

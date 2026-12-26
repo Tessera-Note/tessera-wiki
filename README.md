@@ -35,7 +35,7 @@ export. Your content stays in your database.
 | **Finding** | Full-text search, and an optional AI assistant that answers from the pages the person may read |
 | **Moving in and out** | Import of Markdown, HTML, DOCX, Notion and Confluence archives, export to Markdown, HTML, DOCX and PDF |
 | **Automation** | HTTP API with personal keys, MCP server for AI clients |
-| **Languages** | Twelve languages for the interface and email |
+| **Languages** | Thirteen languages for the interface and email, with a right-to-left layout for Arabic |
 
 <table>
   <tr>
@@ -126,8 +126,8 @@ screens and live editing ask it.
 ## What leaves your machine
 
 - **The license check.** Once a day the server contacts the license server and sends
-  the license, an identifier of the installation, the number of members and the
-  version. Page content is not sent.
+  the license, an identifier of the installation, a random key that binds the license
+  to it, the number of members and the version. Page content is not sent.
 - **Email**, once you set an SMTP server. Until then letters go to the server log.
 - **The AI assistant**, once you set a model provider. It is off by default and can
   work with a model on your own hardware. When it searches the web, the query goes

@@ -228,7 +228,7 @@
           <div class="flex min-w-0 items-start justify-between gap-2">
             <div class="min-w-0">
               <p class="font-medium">
-                {#if template.icon}<span class="mr-1">{template.icon}</span>{/if}
+                {#if template.icon}<span class="me-1">{template.icon}</span>{/if}
                 {template.title}
               </p>
               {#if template.description}
@@ -325,13 +325,13 @@
 
   {#if preview}
     <div
-      class="fixed inset-y-0 right-0 z-40 w-full max-w-2xl overflow-y-auto border-l border-border bg-surface-raised p-5 shadow-lg"
+      class="fixed inset-y-0 end-0 z-40 w-full max-w-2xl overflow-y-auto border-s border-border bg-surface-raised p-5 shadow-lg"
       role="dialog"
       aria-label={preview.title}
     >
       <div class="mb-4 flex items-start gap-2">
         <h2 class="flex-1 text-lg font-medium">
-          {#if preview.icon}<span class="mr-1">{preview.icon}</span>{/if}
+          {#if preview.icon}<span class="me-1">{preview.icon}</span>{/if}
           {preview.title}
         </h2>
         <button

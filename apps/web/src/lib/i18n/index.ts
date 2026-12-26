@@ -3,6 +3,7 @@ export type Dictionary = Record<string, string>;
 export const FALLBACK_LOCALE = 'en-US';
 
 export const LOCALE_NAMES: Record<string, string> = {
+  'ar-AE': 'العربية',
   'de-DE': 'Deutsch',
   'en-US': 'English',
   'es-ES': 'Español',
@@ -21,16 +22,29 @@ export const LOCALE_CODES = Object.keys(LOCALE_NAMES);
 
 const loaded = new Map<string, Dictionary>();
 
-const SLAVIC = new Set(['ru-RU', 'uk-UA']);
+type PluralForm = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
+
+export const PLURAL_FORMS: Record<string, readonly PluralForm[]> = {
+  'ar-AE': ['zero', 'one', 'two', 'few', 'many', 'other'],
+  'ru-RU': ['one', 'few', 'many', 'other'],
+  'uk-UA': ['one', 'few', 'many', 'other']
+};
+
+const TWO_FORMS: readonly PluralForm[] = ['one', 'other'];
+
+export type Direction = 'ltr' | 'rtl';
+
+const RIGHT_TO_LEFT = new Set(['ar-AE']);
+
+export function localeDirection(candidate: string | null | undefined): Direction {
+  return RIGHT_TO_LEFT.has(normalizeLocale(candidate)) ? 'rtl' : 'ltr';
+}
 
 export type Values = Record<string, string | number>;
 
-export function pluralForm(locale: string, count: number): 'one' | 'few' | 'many' | 'other' {
+export function pluralForm(locale: string, count: number): PluralForm {
   const category = new Intl.PluralRules(locale).select(count);
-  if (SLAVIC.has(locale)) {
-    return category === 'one' || category === 'few' || category === 'many' ? category : 'other';
-  }
-  return category === 'one' ? 'one' : 'other';
+  return (PLURAL_FORMS[locale] ?? TWO_FORMS).includes(category) ? category : 'other';
 }
 
 export function fill(template: string, values?: Values): string {

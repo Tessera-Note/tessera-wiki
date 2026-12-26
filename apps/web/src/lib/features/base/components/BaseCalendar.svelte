@@ -90,7 +90,7 @@
       aria-label={t('Previous')}
       onclick={() => (shown = new Date(year, month - 1, 1))}
     >
-      <IconChevronLeft size={17} stroke={1.7} />
+      <IconChevronLeft style="rotate: var(--line-arrow)" size={17} stroke={1.7} />
     </button>
     <span class="min-w-40 text-center text-sm font-medium">
       {shown.toLocaleDateString(locale.current, { month: 'long', year: 'numeric' })}
@@ -101,10 +101,10 @@
       aria-label={t('Next')}
       onclick={() => (shown = new Date(year, month + 1, 1))}
     >
-      <IconChevronRight size={17} stroke={1.7} />
+      <IconChevronRight style="rotate: var(--line-arrow)" size={17} stroke={1.7} />
     </button>
 
-    <span class="ml-4 text-sm text-text-muted">{t('Date property')}</span>
+    <span class="ms-4 text-sm text-text-muted">{t('Date property')}</span>
     <div class="w-48">
       <Select
         value={dateBy.id}
@@ -130,13 +130,13 @@
       {#each grid as day (day.getTime())}
         {@const inside = byDay.get(dayKey(day)) ?? []}
         <div
-          class="min-h-24 border-b border-r border-border p-1 last:border-r-0"
+          class="min-h-24 border-b border-e border-border p-1 last:border-e-0"
           class:opacity-50={day.getMonth() !== month}
         >
           <p class="mb-1 text-xs text-text-muted">{day.getDate()}</p>
           {#each inside as row (row.id)}
             <button
-              class="mb-1 block w-full truncate rounded bg-accent-soft px-1 py-0.5 text-left text-xs text-accent"
+              class="mb-1 block w-full truncate rounded bg-accent-soft px-1 py-0.5 text-start text-xs text-accent"
               type="button"
               onclick={() => onopen(row)}
             >

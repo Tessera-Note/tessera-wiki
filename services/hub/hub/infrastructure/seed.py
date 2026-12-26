@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import logging
 import os
+import re
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from hub.infrastructure.repositories import DocPageRepo, ReleaseRepo
+
+logger = logging.getLogger(__name__)
 
 DOC_PAGES: list[dict[str, object]] = [
     {
@@ -135,6 +139,10 @@ The contact address below is set in the configuration of this instance.
 ]
 
 
+def version_order(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", version))
+
+
 async def seed_initial_content(session: AsyncSession) -> None:
     doc_repo = DocPageRepo(session)
     for page in DOC_PAGES:
@@ -150,11 +158,17 @@ async def seed_initial_content(session: AsyncSession) -> None:
     if not version:
         return
 
+    order = version_order(version)
+    if not order:
+        logger.warning("HUB_SEED_RELEASE_VERSION names no numbered release: %s", version)
+        return
+
     release_repo = ReleaseRepo(session)
     if await release_repo.get_by_version(version) is not None:
         return
+    latest = await release_repo.latest()
     await release_repo.add(
         version=version,
         notes="First registration of the instance version.",
-        is_latest=await release_repo.latest() is None,
+        is_latest=latest is None or order > version_order(latest.version),
     )

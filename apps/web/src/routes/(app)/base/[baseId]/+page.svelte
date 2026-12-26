@@ -304,7 +304,7 @@
       </button>
     {/if}
 
-    <div class="ml-auto flex items-center gap-1">
+    <div class="ms-auto flex items-center gap-1">
       {#if view}
         <button
           class="rounded px-2 py-1 text-sm text-text-muted hover:bg-surface-hover hover:text-text"

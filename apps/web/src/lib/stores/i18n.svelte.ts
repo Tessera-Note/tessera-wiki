@@ -1,5 +1,11 @@
 import { setMediaErrorLabels, setTableSortLabels } from '@tessera/editor-ext';
-import { FALLBACK_LOCALE, loadDictionary, normalizeLocale, translator } from '$lib/i18n';
+import {
+  FALLBACK_LOCALE,
+  loadDictionary,
+  localeDirection,
+  normalizeLocale,
+  translator
+} from '$lib/i18n';
 import type { Dictionary } from '$lib/i18n';
 
 class LocaleStore {
@@ -12,6 +18,7 @@ class LocaleStore {
     this.dictionary = dictionary;
     if (typeof document !== 'undefined') {
       document.documentElement.lang = wanted;
+      document.documentElement.dir = localeDirection(wanted);
     }
     this.#publishEditorLabels(dictionary, wanted);
   }

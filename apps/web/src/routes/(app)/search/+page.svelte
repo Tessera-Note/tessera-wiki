@@ -204,7 +204,7 @@
       {/if}
 
       {#if answer}
-        <div class="chat-answer text-sm">{@html answerHtml(answer)}</div>
+        <div class="chat-answer text-sm" dir="auto">{@html answerHtml(answer)}</div>
       {:else if answering}
         <p class="text-sm text-text-muted">{t('Thinking')}</p>
       {/if}
@@ -239,7 +239,9 @@
             </span>
           </span>
           {#if file.highlight}
-            <p class="mt-1 text-sm text-text-muted">{@html highlightHtml(file.highlight)}</p>
+            <p class="mt-1 text-sm text-text-muted" dir="auto">
+              {@html highlightHtml(file.highlight)}
+            </p>
           {/if}
         </li>
       {:else}
@@ -259,7 +261,9 @@
             </span>
           </span>
           {#if hit.highlight}
-            <p class="mt-1 text-sm text-text-muted">{@html highlightHtml(hit.highlight)}</p>
+            <p class="mt-1 text-sm text-text-muted" dir="auto">
+              {@html highlightHtml(hit.highlight)}
+            </p>
           {/if}
         </li>
       {:else}

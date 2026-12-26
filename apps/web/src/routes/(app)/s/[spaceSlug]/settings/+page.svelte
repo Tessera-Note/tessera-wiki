@@ -248,7 +248,7 @@
           {/each}
           {#each found.groups as one (one.id)}
             <li class="flex items-center justify-between gap-3">
-              <span class="truncate">{one.name} · {t('Group')}</span>
+              <span class="truncate"><bdi>{one.name}</bdi> · {t('Group')}</span>
               <Button
                 variant="quiet"
                 disabled={busy === 'add'}
@@ -264,7 +264,7 @@
       {/if}
     {/if}
 
-    <table data-component="SpaceMemberTable" class="w-full text-left text-sm">
+    <table data-component="SpaceMemberTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
           <th class="p-2 font-medium">{t('Name')}</th>
@@ -303,7 +303,7 @@
                 {t(SPACE_ROLES.find((one) => one.value === member.role)?.label ?? member.role)}
               {/if}
             </td>
-            <td class="p-2 text-right">
+            <td class="p-2 text-end">
               {#if manager}
                 <Confirm
                   label={t('Remove')}

@@ -396,7 +396,7 @@
     </Field>
 
     <Field label={t('Base URL')}>
-      <TextInput bind:value={webSearchBaseUrl} placeholder="http://tessera-v2-searxng:8080" />
+      <TextInput bind:value={webSearchBaseUrl} placeholder="https://searxng.example.com" />
     </Field>
 
     <Field label={t('API key')}>

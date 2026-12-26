@@ -74,7 +74,7 @@
   <div class="mb-2 flex items-center gap-2">
     <p class="text-sm font-medium">{t('Ask AI')}</p>
     <button
-      class="ml-auto flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-surface-hover hover:text-text"
+      class="ms-auto flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-surface-hover hover:text-text"
       type="button"
       title={t('Close')}
       aria-label={t('Close')}

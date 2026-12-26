@@ -3,6 +3,7 @@ import { blockActions } from '../actions';
 import { blockIcon } from '../block-icons';
 import { BLOCKS, findBlocks, type Block, type BlockContext } from '../blocks';
 import { emojiSet, findEmoji, rememberEmoji } from '../emoji';
+import { runsLeft } from './place';
 import { searchPages } from '$lib/features/search/services/search';
 import { suggest } from '$lib/features/space/services/spaces';
 import {
@@ -40,7 +41,7 @@ export class Suggest {
   open = $state(false);
   index = $state(0);
   loading = $state(false);
-  at = $state({ left: 0, top: 0, bottom: 0 });
+  at = $state({ left: 0, rtl: false, top: 0, bottom: 0 });
   choices = $state<Choice[]>([]);
 
   readonly items = $derived(this.choices.map((choice) => choice.item));
@@ -131,8 +132,9 @@ export class Suggest {
   }
 
   #place(trigger: Trigger): void {
-    const box = this.#needs.editor.view.coordsAtPos(trigger.from);
-    this.at = { left: box.left, top: box.top, bottom: box.bottom };
+    const { view } = this.#needs.editor;
+    const box = view.coordsAtPos(trigger.from);
+    this.at = { left: box.left, rtl: runsLeft(view.dom), top: box.top, bottom: box.bottom };
   }
 
   async #fill(trigger: Trigger): Promise<void> {

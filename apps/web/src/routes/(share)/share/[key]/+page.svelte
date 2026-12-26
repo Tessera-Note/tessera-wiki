@@ -71,7 +71,7 @@
       class="block truncate rounded px-2 py-1 hover:bg-surface"
       class:font-medium={node.slugId === data.page.slugId}
       href={node.id === rootId ? `/share/${data.key}` : `?p=${node.slugId}`}
-      style="padding-left: {8 + depth * 12}px"
+      style="padding-inline-start: {8 + depth * 12}px"
     >
       <span aria-hidden="true">{node.icon ?? '📄'}</span>
       {node.title ?? t('Untitled')}
@@ -137,7 +137,7 @@
     data-route="shared-page"
     class="min-w-0 flex-1 rounded border border-border bg-surface p-8"
   >
-    <h1 class="text-3xl font-semibold">
+    <h1 class="text-3xl font-semibold" dir="auto">
       {#if data.page.icon}<span aria-hidden="true">{data.page.icon}</span>{/if}
       {data.page.title ?? t('Untitled')}
     </h1>

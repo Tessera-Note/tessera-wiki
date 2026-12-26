@@ -49,7 +49,7 @@
       {#each children as child (child.id)}
         <li>
           <a class="text-sm hover:underline" href="/s/{spaceSlug}/p/{child.slugId}">
-            {#if child.icon}<span class="mr-1">{child.icon}</span>{/if}
+            {#if child.icon}<span class="me-1">{child.icon}</span>{/if}
             {child.title ?? t('Untitled')}
           </a>
         </li>

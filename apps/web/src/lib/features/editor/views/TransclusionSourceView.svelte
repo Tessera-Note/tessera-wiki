@@ -22,7 +22,7 @@
 
 <div
   data-component="TransclusionSourceView"
-  class="my-3 rounded border-l-4 border-accent bg-surface-muted py-2 pl-3 pr-2"
+  class="my-3 rounded border-s-4 border-accent bg-surface-muted py-2 ps-3 pe-2"
 >
   <div class="mb-1 flex items-center justify-between text-xs text-text-muted">
     <span>{t('Synced block')}</span>

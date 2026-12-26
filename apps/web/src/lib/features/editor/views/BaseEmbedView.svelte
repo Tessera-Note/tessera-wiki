@@ -187,7 +187,7 @@
     <p class="text-sm text-text-muted">{t('Loading...')}</p>
   {:else}
     <a class="mb-2 block text-sm font-medium hover:underline" href="/base/{pageId}">
-      {#if base?.icon}<span class="mr-1">{base.icon}</span>{/if}
+      {#if base?.icon}<span class="me-1">{base.icon}</span>{/if}
       {base?.name ?? t('Base')}
     </a>
 

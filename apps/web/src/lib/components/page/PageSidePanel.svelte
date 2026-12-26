@@ -312,7 +312,7 @@
 
 <aside
   data-component="PageSidePanel"
-  class="fixed bottom-0 right-0 top-header z-30 w-full overflow-y-auto bg-surface-muted p-4 sm:w-aside print:hidden"
+  class="fixed bottom-0 end-0 top-header z-30 w-full overflow-y-auto bg-surface-muted p-4 sm:w-aside print:hidden"
 >
   <div class="mb-2 flex justify-end">
     <IconButton icon={IconX} label={t('Close')} onclick={onclose} />
@@ -346,7 +346,7 @@
       {#each versions as version (version.id)}
         <li>
           <button
-            class="w-full rounded px-2 py-1 text-left hover:bg-surface"
+            class="w-full rounded px-2 py-1 text-start hover:bg-surface"
             type="button"
             disabled={busy}
             onclick={() => showVersion(version)}

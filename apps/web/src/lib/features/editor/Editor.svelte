@@ -49,6 +49,7 @@
   import FindReplace from './menus/FindReplace.svelte';
   import InsertMenu from './menus/InsertMenu.svelte';
   import LinkPanel from './menus/LinkPanel.svelte';
+  import { runsLeft } from './menus/place';
   import SuggestMenu from './menus/SuggestMenu.svelte';
   import TableMenu from './menus/TableMenu.svelte';
   import Toc from './menus/Toc.svelte';
@@ -120,9 +121,19 @@
   let finding = $state(false);
   let toc = $state(false);
   let asking = $state(false);
-  let inserting = $state<{ left: number; top: number; bottom: number } | null>(null);
-  let linking = $state<{ left: number; bottom: number; existing: string | null } | null>(null);
-  let commenting = $state<{ left: number; bottom: number } | null>(null);
+  let inserting = $state<{
+    left: number;
+    rtl?: boolean;
+    top: number;
+    bottom: number;
+  } | null>(null);
+  let linking = $state<{
+    left: number;
+    rtl: boolean;
+    bottom: number;
+    existing: string | null;
+  } | null>(null);
+  let commenting = $state<{ left: number; rtl: boolean; bottom: number } | null>(null);
 
   const selection = $derived.by(() => {
     void ticks;
@@ -132,8 +143,10 @@
     if (empty || from === to) return null;
     const start = made.view.coordsAtPos(from);
     const end = made.view.coordsAtPos(to);
+    const rtl = runsLeft(made.view.dom);
     return {
-      left: Math.min(start.left, end.left),
+      left: rtl ? Math.max(start.right, end.right) : Math.min(start.left, end.left),
+      rtl,
       top: Math.min(start.top, end.top),
       bottom: Math.max(start.bottom, end.bottom)
     };
@@ -387,6 +400,7 @@
     const href = made.getAttributes('link').href;
     linking = {
       left: selection.left,
+      rtl: selection.rtl,
       bottom: selection.bottom,
       existing: typeof href === 'string' ? href : null
     };
@@ -499,7 +513,8 @@
         aria-label={t('Insert block')}
         onclick={(event) => {
           const box = event.currentTarget.getBoundingClientRect();
-          inserting = { left: box.left, top: box.top, bottom: box.bottom };
+          const rtl = runsLeft(event.currentTarget);
+          inserting = { left: rtl ? box.right : box.left, rtl, top: box.top, bottom: box.bottom };
         }}
       >
         <IconPlus size={17} stroke={1.7} />
@@ -538,7 +553,7 @@
   {#if unreadable}
     <div class="tessera-doc mb-4">
       {#each plainText(content) as line, at (at)}
-        <p>{line}</p>
+        <p dir="auto">{line}</p>
       {:else}
         <p class="text-sm text-text-muted">{t('This page is empty')}</p>
       {/each}
@@ -579,7 +594,12 @@
         at={selection}
         onlink={openLink}
         oncomment={() =>
-          selection && (commenting = { left: selection.left, bottom: selection.bottom })}
+          selection &&
+          (commenting = {
+            left: selection.left,
+            rtl: selection.rtl,
+            bottom: selection.bottom
+          })}
       />
     {/if}
 

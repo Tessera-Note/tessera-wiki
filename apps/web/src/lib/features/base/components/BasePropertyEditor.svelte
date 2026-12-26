@@ -104,14 +104,14 @@
 
 <div
   data-component="BasePropertyEditor"
-  class="absolute left-0 top-8 z-40 w-72 rounded-md border border-border bg-surface-raised p-3 text-left shadow-lg"
+  class="absolute start-0 top-8 z-40 w-72 rounded-md border border-border bg-surface-raised p-3 text-start shadow-lg"
   role="dialog"
   aria-label={t('Edit property')}
 >
   <div class="mb-2 flex items-center">
     <p class="text-sm font-medium">{t('Edit property')}</p>
     <button
-      class="ml-auto flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-surface-hover"
+      class="ms-auto flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-surface-hover"
       type="button"
       title={t('Close')}
       aria-label={t('Close')}

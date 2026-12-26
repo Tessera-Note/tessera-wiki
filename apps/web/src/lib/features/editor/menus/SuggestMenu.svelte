@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { SuggestItem } from '../suggest';
+  import { place } from './place';
 
   type Props = {
     items: SuggestItem[];
     index: number;
-    at: { left: number; top: number; bottom: number };
+    at: { left: number; rtl?: boolean; top: number; bottom: number };
     loading?: boolean;
     empty: string;
     onpick: (item: SuggestItem, index: number) => void;
@@ -32,7 +33,7 @@
   bind:this={list}
   data-component="SuggestMenu"
   class="fixed z-50 max-h-80 w-72 overflow-y-auto rounded-md border border-border bg-surface-raised py-1 shadow-lg"
-  style:left="{at.left}px"
+  use:place={at}
   style:top={flipped ? 'auto' : `${at.bottom + 4}px`}
   style:bottom={flipped ? `${window.innerHeight - at.top + 4}px` : 'auto'}
   role="listbox"
@@ -43,7 +44,7 @@
   {:else}
     {#each items as item, row (item.key)}
       <button
-        class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-text hover:bg-surface-hover"
+        class="flex w-full items-center gap-2 px-3 py-1.5 text-start text-sm text-text hover:bg-surface-hover"
         class:bg-surface-active={row === index}
         type="button"
         role="option"
@@ -59,7 +60,7 @@
         {/if}
         <span class="truncate">{item.label}</span>
         {#if item.hint}
-          <span class="ml-auto truncate text-xs text-text-muted">{item.hint}</span>
+          <span class="ms-auto truncate text-xs text-text-muted">{item.hint}</span>
         {/if}
       </button>
     {/each}

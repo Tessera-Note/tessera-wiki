@@ -201,7 +201,7 @@
     {#if tasks.length === 0}
       <p class="text-sm text-text-muted">{t('No import tasks yet')}</p>
     {:else}
-      <table class="w-full text-left text-sm">
+      <table class="w-full text-start text-sm">
         <thead class="text-text-muted">
           <tr class="border-b border-border">
             <th class="p-2 font-medium">{t('File')}</th>
