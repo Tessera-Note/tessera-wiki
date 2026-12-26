@@ -105,7 +105,7 @@
           </div>
           <Confirm
             label={t('Delete share')}
-            question={t('This action cannot be undone.')}
+            question={t('There is no way to undo this.')}
             disabled={busy === share.pageId}
             onconfirm={() => revoke(share.pageId)}
           />

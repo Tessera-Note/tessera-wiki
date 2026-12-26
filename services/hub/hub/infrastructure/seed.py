@@ -139,6 +139,37 @@ The contact address below is set in the configuration of this instance.
 ]
 
 
+RELEASE_NOTES: dict[str, str] = {
+    "1.0.1": """
+The first public release: real-time editing, spaces with a tree of pages, history,
+comments and templates, bases, permissions on a single page, sign-in with SAML, OIDC,
+LDAP and Google, full-text search, import and export, twelve languages.
+""".strip(),
+    "1.1.0": """
+- Arabic, the thirteenth language of the interface and email, with a right-to-left layout
+- the search screen no longer answers with an error when it is opened by its address
+- the handle of a block follows the page when it is scrolled
+- the arrow of a folded section, the selection of several cells, the border of a dragged
+  column and the sort arrow of a table are drawn again
+- letters keep going out when the mail server accepts the connection and stays silent
+""".strip(),
+    "1.1.1": """
+- the canvas of Excalidraw can be drawn on again
+- a formula, a picture, an attachment and a player are selected with a click
+- the header of a table stays in view, and a wide table scrolls by itself
+- the text no longer moves while a page opens, and the screens fit a telephone
+- pictures of Word and ODT files are imported, an export of a space takes the files its pages
+  link to, and an import names what it left out
+- a sign-in through LDAP asks for the second step where it is on or required
+- an address the OIDC provider calls unconfirmed does not open the account of a member
+- a changed password and a reset second step are followed by a letter
+- the last administrator of a space cannot be deleted from the workspace
+""".strip(),
+}
+
+COMMON_NOTE = "First registration of the instance version."
+
+
 def version_order(version: str) -> tuple[int, ...]:
     return tuple(int(part) for part in re.findall(r"\d+", version))
 
@@ -154,6 +185,11 @@ async def seed_initial_content(session: AsyncSession) -> None:
             position=int(page["position"]),  # type: ignore[arg-type]
         )
 
+    release_repo = ReleaseRepo(session)
+    for release in await release_repo.list_all():
+        if release.notes == COMMON_NOTE and release.version in RELEASE_NOTES:
+            release.notes = RELEASE_NOTES[release.version]
+
     version = os.environ.get("HUB_SEED_RELEASE_VERSION", "").strip()
     if not version:
         return
@@ -163,12 +199,14 @@ async def seed_initial_content(session: AsyncSession) -> None:
         logger.warning("HUB_SEED_RELEASE_VERSION names no numbered release: %s", version)
         return
 
-    release_repo = ReleaseRepo(session)
     if await release_repo.get_by_version(version) is not None:
         return
+    notes = RELEASE_NOTES.get(version, "")
+    if not notes:
+        logger.warning("no text describes the release %s", version)
     latest = await release_repo.latest()
     await release_repo.add(
         version=version,
-        notes="First registration of the instance version.",
+        notes=notes,
         is_latest=latest is None or order > version_order(latest.version),
     )

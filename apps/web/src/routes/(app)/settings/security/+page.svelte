@@ -100,7 +100,7 @@
     <Notice
       tone="info"
       message={t(
-        'Once enforced, all members must enable two-factor authentication to access the workspace.'
+        'Everyone who signs in with an email and a password will have to set up a second step first.'
       )}
     />
   {/if}
@@ -109,7 +109,7 @@
     <Panel
       title={t('Save your backup codes')}
       hint={t(
-        'These codes can be used to access your account if you lose access to your authenticator app. Each code can only be used once.'
+        'If you lose your authenticator app, one of these codes will let you in. Each of them works once.'
       )}
     >
       <ul class="mb-3 grid grid-cols-2 gap-1 font-mono text-sm">
@@ -118,7 +118,7 @@
         {/each}
       </ul>
       <Button variant="quiet" onclick={() => (codes = null)}
-        >{t("I've saved my backup codes")}</Button
+        >{t('I wrote the codes down, go on')}</Button
       >
     </Panel>
   {/if}
@@ -127,20 +127,23 @@
     <Panel
       title={t('Set up two-factor authentication')}
       hint={t(
-        'This adds an extra layer of security to your account by requiring a verification code from your authenticator app.'
+        'After the password you also enter a code from an app on your phone. A stolen password alone does not open the account.'
       )}
     >
       {#if setup}
         <div class="mb-3">
-          <p class="mb-2 text-sm">{t('1. Scan this QR code with your authenticator app')}</p>
-          <QrCode value={setup.uri} label={t('1. Scan this QR code with your authenticator app')} />
+          <p class="mb-2 text-sm">{t('1. Open your authenticator app and scan this code')}</p>
+          <QrCode
+            value={setup.uri}
+            label={t('1. Open your authenticator app and scan this code')}
+          />
         </div>
-        <p class="mb-2 text-sm">{t('Enter this code manually in your authenticator app:')}</p>
+        <p class="mb-2 text-sm">{t('If the camera does not work, type this key into the app:')}</p>
         <p class="mb-3 break-all rounded bg-surface px-3 py-2 font-mono text-sm">{setup.secret}</p>
         <p class="mb-3 break-all text-xs text-text-muted">{setup.uri}</p>
 
         <form onsubmit={confirm}>
-          <Field label={t('Enter the 6-digit code found in your authenticator app')}>
+          <Field label={t('Six digits from your authenticator app')}>
             <TextInput bind:value={code} placeholder="123456" />
           </Field>
           <Button type="submit" disabled={busy === 'enable'}>
@@ -156,7 +159,7 @@
   {:else}
     <Panel
       title={t('Two-factor authentication')}
-      hint={t('Two-factor authentication is active on your account.')}
+      hint={t('Two-factor authentication is on: a password alone does not open your account.')}
     >
       <p class="mb-4 text-sm text-text-muted">
         {t('Backup codes')}: {data.status.backupCodesLeft}
@@ -170,9 +173,7 @@
       <form class="mb-6" onsubmit={renew}>
         <Field
           label={t('Generate new backup codes')}
-          hint={t(
-            'You can regenerate new backup codes at any time. This will invalidate all existing codes.'
-          )}
+          hint={t('New backup codes can be made at any time. The old ones stop working at once.')}
         >
           <TextInput
             bind:value={renewCode}
@@ -188,7 +189,7 @@
         <Field
           label={t('Disable two-factor authentication')}
           hint={t(
-            "Disabling two-factor authentication will make your account less secure. You'll only need your password to sign in."
+            'A password alone will then open your account, and it becomes easier to break into.'
           )}
         >
           <TextInput
@@ -201,9 +202,7 @@
         </Button>
         {#if data.status.enforced}
           <p class="mt-2 text-xs text-text-muted">
-            {t(
-              'Once enforced, all members must enable two-factor authentication to access the workspace.'
-            )}
+            {t('The workspace requires the second step, so it cannot be turned off.')}
           </p>
         {/if}
       </form>
@@ -212,7 +211,7 @@
 
   <h2 class="mb-2 mt-8 text-xl font-semibold">{t('Active sessions')}</h2>
 
-  <div class="card-soft mb-4 rounded-md border border-border bg-surface-raised">
+  <div class="card-soft mb-4 overflow-x-auto rounded-md border border-border bg-surface-raised">
     <table data-component="SessionTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
@@ -233,7 +232,7 @@
                 </span>
               {/if}
               {#if one.userAgent}
-                <p class="mt-1 truncate text-xs text-text-muted">{one.userAgent}</p>
+                <p class="mt-1 line-clamp-2 text-xs text-text-muted">{one.userAgent}</p>
               {/if}
             </td>
             <td class="p-3 text-text-muted">{when(one.createdAt)}</td>
@@ -264,7 +263,7 @@
 
   {#if data.sessions.filter((one) => !one.isCurrent).length > 0}
     <Confirm
-      label={t('Log out of all sessions except this device')}
+      label={t('Sign out everywhere except here')}
       question={t('Log out')}
       disabled={busy === 'sessions'}
       onconfirm={() =>

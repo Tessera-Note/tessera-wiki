@@ -41,7 +41,7 @@
   {#if sent}
     <Notice
       tone="info"
-      message={t('A password reset link has been sent to your email. Please check your inbox.')}
+      message={t('Check your mail: the link for a new password is on its way.')}
     />
     <a class="text-sm underline" href="/login">{t('Back to login')}</a>
   {:else}

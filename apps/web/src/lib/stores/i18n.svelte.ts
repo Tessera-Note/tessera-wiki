@@ -1,4 +1,4 @@
-import { setMediaErrorLabels, setTableSortLabels } from '@tessera/editor-ext';
+import { setBlockLabels, setMediaErrorLabels, setTableSortLabels } from '@tessera/editor-ext';
 import {
   FALLBACK_LOCALE,
   loadDictionary,
@@ -34,6 +34,11 @@ class LocaleStore {
       ascending: t('Sort ascending'),
       descending: t('Sort descending'),
       clear: t('Clear sort')
+    });
+    setBlockLabels({
+      toggle: t('Toggle block'),
+      copyLink: t('Copy link'),
+      copied: t('Copied')
     });
   }
 

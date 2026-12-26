@@ -93,7 +93,7 @@
   {#if created}
     <Panel
       title={t('Created API key')}
-      hint={t("Make sure to copy your {{credential}} now. You won't be able to see it again!", {
+      hint={t('{{credential}}: copy it now, it is shown only once.', {
         credential: t('API key')
       })}
     >
@@ -108,7 +108,7 @@
   <form onsubmit={submit}>
     <Panel title={t('Create API Key')}>
       <Field label={t('Name')}>
-        <TextInput bind:value={name} placeholder={t('Enter a descriptive token name')} />
+        <TextInput bind:value={name} placeholder={t('What the token is for')} />
       </Field>
 
       <Field label={t('Expiration')} hint={t('No expiration')}>
@@ -136,7 +136,7 @@
     </p>
   {/if}
 
-  <div class="mb-8 card-soft rounded-md border border-border bg-surface-raised">
+  <div class="mb-8 card-soft overflow-x-auto rounded-md border border-border bg-surface-raised">
     <table data-component="ApiKeyTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
@@ -191,7 +191,7 @@
                 <Confirm
                   label={t('Revoke')}
                   question={t(
-                    'This action cannot be undone. Any applications using this API key will stop working.'
+                    'There is no way to undo this. Programs that use this key will lose access.'
                   )}
                   disabled={busy === key.id}
                   onconfirm={() => act(key.id, () => revokeApiKey(key.id))}

@@ -19,12 +19,23 @@ type Options = {
   extra?: Record<string, unknown>;
 };
 
+const CONTROLS = [
+  ...['a', 'button', 'input', 'textarea', 'select', 'label'],
+  ...['video', 'audio', 'object', 'iframe', 'table'],
+  ...['[contenteditable="true"]', '[role="dialog"]']
+].join();
+
+function inside(dom: HTMLElement, target: EventTarget | null, selector: string): Element | null {
+  const found = target instanceof Element ? target.closest(selector) : null;
+  return found && found !== dom && dom.contains(found) ? found : null;
+}
+
 export function svelteNodeView(
   view: Component<NodeViewProps>,
   options: Options = {}
 ): NodeViewRenderer {
   return (props) => {
-    const dom = document.createElement(options.inline ? 'span' : 'div');
+    const dom: HTMLElement = document.createElement(options.inline ? 'span' : 'div');
     dom.setAttribute('data-node-view', props.node.type.name);
     if (options.inline) dom.style.display = 'inline-block';
 
@@ -55,14 +66,30 @@ export function svelteNodeView(
       }
     });
 
+    let chosen = false;
     const refreshEditable = () => {
       untrack(() => {
         state.editable = props.editor.isEditable;
+        state.selected = chosen && state.editable;
       });
     };
     props.editor.on('update', refreshEditable);
 
     const instance = mount(view, { target: dom, props: state });
+
+    if (!options.content) {
+      dom.addEventListener('mousedown', (event) => {
+        const at = state.position();
+        if (event.button !== 0 || at === undefined || !props.editor.isEditable) return;
+        if (inside(dom, event.target, 'video, audio')) props.editor.commands.setNodeSelection(at);
+      });
+    }
+
+    let pressed: EventTarget | null = null;
+    dom.addEventListener('pointerdown', (event) => (pressed = event.target), true);
+    dom.addEventListener('dragstart', (event) => {
+      if (event.target === dom && inside(dom, pressed, '[role="dialog"]')) event.preventDefault();
+    });
 
     let contentDOM: HTMLElement | undefined;
     if (options.content) {
@@ -82,19 +109,23 @@ export function svelteNodeView(
         if (updated.type !== props.node.type) return false;
         state.node = updated;
         state.attributes = { ...updated.attrs };
-        state.editable = props.editor.isEditable;
+        refreshEditable();
         return true;
       },
 
       selectNode() {
-        state.selected = true;
+        chosen = true;
+        refreshEditable();
       },
 
       deselectNode() {
-        state.selected = false;
+        chosen = false;
+        refreshEditable();
       },
 
-      stopEvent: () => !options.content,
+      stopEvent: (event) =>
+        !options.content &&
+        (!props.editor.isEditable || inside(dom, event.target, CONTROLS) !== null),
       ignoreMutation: (mutation) =>
         options.content ? !contentDOM || !contentDOM.contains(mutation.target) : true,
 

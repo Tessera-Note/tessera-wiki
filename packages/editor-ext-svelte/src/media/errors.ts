@@ -8,13 +8,10 @@ let defaults: MediaErrorLabels = {
 export function setMediaErrorLabels(labels: MediaErrorLabels) {
   defaults = { ...labels }
 }
-export function getMediaErrorLabels() {
-  return { ...defaults }
-}
-export function mediaErrorMessage(code?: number, labels = defaults) {
-  if (code === 404 || code === 410) return labels.missing
-  if (code === 403 || code === 401) return labels.forbidden
-  return labels.failed
+export function mediaErrorMessage(code?: number) {
+  if (code === 404 || code === 410) return defaults.missing
+  if (code === 403 || code === 401) return defaults.forbidden
+  return defaults.failed
 }
 export async function resolveMediaErrorStatus(
   src: string,
@@ -34,40 +31,4 @@ export async function resolveMediaErrorStatus(
   } catch {
     return
   }
-}
-const waiting = new WeakMap<HTMLElement, AbortController>()
-export function clearMediaError(dom: HTMLElement, element: HTMLElement) {
-  waiting.get(dom)?.abort()
-  waiting.delete(dom)
-  dom.querySelector(':scope > .media-error-notice')?.remove()
-  element.classList.remove('media-failed', 'media-pulse')
-  delete dom.dataset.mediaError
-  dom.style.pointerEvents = ''
-  dom.style.visibility = ''
-}
-export function handleMediaError(
-  dom: HTMLElement,
-  el: HTMLElement,
-  src?: string | null,
-  labels = defaults,
-) {
-  clearMediaError(dom, el)
-  el.classList.add('media-failed')
-  dom.dataset.mediaError = 'unknown'
-  const info = dom.ownerDocument.createElement('div')
-  info.setAttribute('role', 'status')
-  info.className = 'media-error-notice'
-  info.textContent = labels.failed
-  dom.append(info)
-  if (!src) return
-  const controller = new AbortController()
-  waiting.set(dom, controller)
-  void resolveMediaErrorStatus(src, controller.signal).then((status) => {
-    if (waiting.get(dom) !== controller) return
-    waiting.delete(dom)
-    if (status !== undefined) {
-      dom.dataset.mediaError = String(status)
-      info.textContent = mediaErrorMessage(status, labels)
-    }
-  })
 }

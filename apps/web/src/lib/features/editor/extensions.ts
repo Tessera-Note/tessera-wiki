@@ -34,8 +34,6 @@ import {
   Status,
   Subpages,
   TableCell,
-  TableDndExtension,
-  TableHandleCommandsExtension,
   TableHeader,
   TableHeaderPin,
   TableReadonlySort,
@@ -62,10 +60,8 @@ import powershell from 'highlight.js/lib/languages/powershell';
 import scala from 'highlight.js/lib/languages/scala';
 import { common, createLowlight } from 'lowlight';
 import { AutoJoiner } from './extensions/auto-joiner';
-import { CleanStyles } from './extensions/clean-styles';
 import { DocumentDirection } from './extensions/direction';
-import { MarkdownClipboard } from './extensions/markdown-clipboard';
-import { EmbedPaste } from './extensions/embed-paste';
+import { Clipboard } from './extensions/clipboard';
 import { Extension, isNodeEmpty, type AnyExtension } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { Plugin, type EditorState } from '@tiptap/pm/state';
@@ -177,7 +173,7 @@ function hintFor(translate: Translate, node: PMNode, parent: PMNode | null): str
   if (['column', 'tableCell', 'tableHeader', 'callout', 'blockquote'].includes(inside)) {
     return translate('Write...');
   }
-  return translate('Write anything. Enter "/" for commands');
+  return translate('Start writing, or press "/" to insert a block');
 }
 
 function emptyBlockHint(translate: Translate) {
@@ -224,9 +220,7 @@ export function editorExtensions(translate: Translate = (key) => key): AnyExtens
     Highlight.configure({ multicolor: true }),
     Typography,
     AutoJoiner,
-    CleanStyles,
-    MarkdownClipboard.configure({ transformPastedText: true }),
-    EmbedPaste,
+    Clipboard,
     TrailingNode,
     TextStyle,
     Color,
@@ -246,8 +240,6 @@ export function editorExtensions(translate: Translate = (key) => key): AnyExtens
     TableRow,
     TableHeader,
     DocumentDirection,
-    TableDndExtension,
-    TableHandleCommandsExtension,
     TableHeaderPin,
     TableReadonlySort,
     MathInlineNode,

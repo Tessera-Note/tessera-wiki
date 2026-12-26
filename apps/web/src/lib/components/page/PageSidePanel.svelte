@@ -358,7 +358,7 @@
           </button>
         </li>
       {:else}
-        <li class="px-2 text-text-muted">{t('No page history saved yet.')}</li>
+        <li class="px-2 text-text-muted">{t('There are no earlier versions yet.')}</li>
       {/each}
     </ul>
 
@@ -403,7 +403,7 @@
         </li>
       {:else}
         {#if !linksLoading}
-          <li class="px-2 text-text-muted">{t('No pages link here yet.')}</li>
+          <li class="px-2 text-text-muted">{t('No other page leads here.')}</li>
         {/if}
       {/each}
     </ul>
@@ -412,7 +412,7 @@
       {#if !verification}
         <p class="text-text-muted">{t('Loading...')}</p>
       {:else if !verification.configured}
-        <p class="text-text-muted">{t('No approval has been requested yet.')}</p>
+        <p class="text-text-muted">{t('No check is set up for this page yet.')}</p>
         {#if verification.canManage}
           <label class="block">
             <span class="mb-1 block text-xs text-text-muted">{t('Type')}</span>
@@ -427,7 +427,7 @@
             <span class="mt-1 block text-xs text-text-muted">
               {verificationType === 'qms'
                 ? t('Draft, then approval by the named people, then obsolete.')
-                : t('Verifiers re-confirm this page on a schedule.')}
+                : t('The people responsible check this page again on its dates.')}
             </span>
           </label>
 
@@ -544,7 +544,7 @@
           <input
             class="w-full rounded border border-border-input bg-surface px-2 py-1 text-sm text-text outline-none focus:border-accent"
             bind:value={rejectComment}
-            placeholder={t('Reason for returning this document...')}
+            placeholder={t('What has to be corrected')}
           />
         {/if}
 
@@ -617,11 +617,11 @@
           {#if permission === null}
             {t('Something went wrong')}
           {:else if permission.hasDirectRestriction}
-            {t('Only people listed below can access this page')}
+            {t('Only the people below can open this page')}
           {:else if permission.hasInheritedRestriction}
-            {t('Inherits restrictions from ancestor page')}
+            {t('Access is limited by a page above')}
           {:else}
-            {t('Everyone in this space can access')}
+            {t('Open to the whole space')}
           {/if}
         </p>
         {#if permission?.userAccess.canManage}
@@ -706,7 +706,7 @@
         {#if share}
           <p class="mb-1 break-all rounded bg-surface px-2 py-1 text-xs">/share/{share.key}</p>
           <p class="mb-2 text-xs text-text-muted">
-            {t('Anyone with the link can view this page')}
+            {t('The page opens for everyone who has the link')}
           </p>
           {#if permission?.userAccess.canManage}
             <label class="mb-1 flex items-start gap-2 text-xs">
@@ -731,7 +731,7 @@
                     searchIndexing: (event.currentTarget as HTMLInputElement).checked
                   })}
               />
-              <span>{t('Allow search engines to index page')}</span>
+              <span>{t('Show the page in search engines')}</span>
             </label>
           {/if}
         {:else}

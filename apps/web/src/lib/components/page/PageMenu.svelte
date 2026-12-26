@@ -171,7 +171,7 @@
 
     {#if asking}
       <div class="px-3 py-1.5">
-        <p class="mb-2 text-sm text-danger">{t('Move this page to trash?')}</p>
+        <p class="mb-2 text-sm text-danger">{t('Send this page to the trash?')}</p>
         <div class="flex gap-2">
           <button
             class="rounded px-2 py-1 text-sm text-danger hover:bg-surface-hover"

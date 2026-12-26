@@ -1,8 +1,14 @@
+<script lang="ts" module>
+  export const canvasLanguage = (code: string) =>
+    ({ 'en-US': 'en', 'ar-AE': 'ar-SA' })[code] ?? code;
+</script>
+
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { errorText } from '$lib/api/failure';
   import Button from '$lib/components/ui/Button.svelte';
   import Notice from '$lib/components/ui/Notice.svelte';
+  import { localeDirection } from '$lib/i18n';
   import { locale } from '$lib/stores/i18n.svelte';
 
   type Props = {
@@ -33,7 +39,8 @@
         const [React, { createRoot }, excalidraw] = await Promise.all([
           import('react'),
           import('react-dom/client'),
-          import('@excalidraw/excalidraw')
+          import('@excalidraw/excalidraw'),
+          import('@excalidraw/excalidraw/index.css')
         ]);
         if (cancelled) return;
 
@@ -68,7 +75,7 @@
           excalidrawAPI: (instance: unknown) => {
             api = instance;
           },
-          langCode: locale.current.startsWith('ru') ? 'ru-RU' : 'en'
+          langCode: canvasLanguage(locale.current)
         };
         created.render(React.createElement(excalidraw.Excalidraw as never, options as never));
       } catch (error) {
@@ -79,6 +86,8 @@
 
     return () => {
       cancelled = true;
+      document.documentElement.lang = locale.current;
+      document.documentElement.dir = localeDirection(locale.current);
     };
   });
 
@@ -120,7 +129,10 @@
   role="dialog"
   aria-label={t('Excalidraw (Whiteboard)')}
 >
-  <div class="flex items-center justify-between border-b border-border px-4 py-2">
+  <div
+    class="flex items-center justify-between border-b border-border px-4 py-2"
+    dir={localeDirection(locale.current)}
+  >
     <p class="text-sm font-medium">{t('Excalidraw (Whiteboard)')}</p>
     <div class="flex gap-2">
       <Button disabled={busy || failed} onclick={apply}>{t('Save')}</Button>

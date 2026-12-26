@@ -5,7 +5,7 @@
   import Panel from '$lib/components/ui/Panel.svelte';
   import Select from '$lib/components/ui/Select.svelte';
   import Toggle from '$lib/components/ui/Toggle.svelte';
-  import { errorText } from '$lib/api/failure';
+  import { ApiError, errorText } from '$lib/api/failure';
   import {
     EXPORT_FORMATS,
     IMPORT_ACCEPT,
@@ -121,6 +121,8 @@
     if (status === 'failed') return t('Failed');
     return t('Import in progress');
   }
+
+  const reason = (code: string) => errorText(new ApiError(400, code, '', {}), t);
 </script>
 
 <svelte:head><title>{t('Import and export')} · Tessera</title></svelte:head>
@@ -201,31 +203,37 @@
     {#if tasks.length === 0}
       <p class="text-sm text-text-muted">{t('No import tasks yet')}</p>
     {:else}
-      <table class="w-full text-start text-sm">
-        <thead class="text-text-muted">
-          <tr class="border-b border-border">
-            <th class="p-2 font-medium">{t('File')}</th>
-            <th class="p-2 font-medium">{t('Status')}</th>
-            <th class="p-2 font-medium">{t('Created')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each tasks as task (task.id)}
+      <div class="overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="text-text-muted">
             <tr class="border-b border-border">
-              <td class="truncate p-2">{task.fileName ?? '—'}</td>
-              <td class="p-2">
-                {statusLabel(task.status)}
-                {#if task.errorMessage}
-                  <span class="block text-xs text-danger">{task.errorMessage}</span>
-                {/if}
-              </td>
-              <td class="p-2 text-text-muted">
-                {task.createdAt ? new Date(task.createdAt).toLocaleString(locale.current) : '—'}
-              </td>
+              <th class="p-2 font-medium">{t('File')}</th>
+              <th class="p-2 font-medium">{t('Status')}</th>
+              <th class="p-2 font-medium">{t('Created')}</th>
             </tr>
-          {/each}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {#each tasks as task (task.id)}
+              <tr class="border-b border-border">
+                <td class="truncate p-2">{task.fileName ?? '—'}</td>
+                <td class="p-2">
+                  {statusLabel(task.status)}
+                  {#if task.errorMessage}
+                    <span
+                      class="block text-xs {task.status === 'failed'
+                        ? 'text-danger'
+                        : 'text-text-muted'}">{reason(task.errorMessage)}</span
+                    >
+                  {/if}
+                </td>
+                <td class="p-2 text-text-muted">
+                  {task.createdAt ? new Date(task.createdAt).toLocaleString(locale.current) : '—'}
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
     {/if}
   </Panel>
 </div>

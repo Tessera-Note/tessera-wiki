@@ -317,11 +317,12 @@
   <article data-route="page" class="mx-auto" class:max-w-3xl={!wide}>
     <div
       data-component="PageBar"
+      data-page-header
       class="sticky top-header z-10 -mx-4 mb-6 flex min-h-header flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border bg-surface px-4 py-1 sm:h-header sm:flex-nowrap sm:py-0 print:hidden"
     >
       <Breadcrumbs crumbs={data.crumbs} spaceSlug={data.space?.slug ?? ''} />
 
-      <div class="relative flex shrink-0 items-center gap-0.5">
+      <div class="relative flex flex-wrap items-center gap-0.5 sm:shrink-0 sm:flex-nowrap">
         <IconButton
           icon={copied ? IconCheck : IconLink}
           label={copied ? t('Copied') : t('Copy link')}

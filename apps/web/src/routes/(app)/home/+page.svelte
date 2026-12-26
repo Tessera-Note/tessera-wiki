@@ -71,7 +71,7 @@
       <h2 class="mb-1 text-xl font-semibold">
         {t('Welcome to {{name}}', { name: data.session?.workspace.name ?? 'Tessera' })}
       </h2>
-      <p class="mb-4 text-sm text-text-muted">{t('Ask anything or search your workspace')}</p>
+      <p class="mb-4 text-sm text-text-muted">{t('Ask a question or find a page')}</p>
 
       <form class="mx-auto flex max-w-2xl gap-2" onsubmit={askAssistant}>
         <div class="flex-1">

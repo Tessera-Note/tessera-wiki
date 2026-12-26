@@ -377,7 +377,7 @@
       data-component="BaseLocalConfig"
       class="mb-3 flex flex-wrap items-center gap-3 rounded-md border border-border bg-surface-muted px-3 py-2 text-sm"
     >
-      <span class="text-text-muted">{t('Filter and sort changes are visible only to you')}</span>
+      <span class="text-text-muted">{t('For now only you see this filter and order')}</span>
       {#if canEdit}
         <Button variant="quiet" disabled={busy === view?.id} onclick={publishConfig}>
           {t('Save for everyone')}

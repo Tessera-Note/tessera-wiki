@@ -40,6 +40,19 @@
 
   const scimUrl = `${browser ? location.origin : ''}/api/scim/v2`;
 
+  function addressesOf(type: AuthProvider['type'], id: string): [string, string][] {
+    const root = `${browser ? location.origin : ''}/api/sso`;
+    if (type === 'google') return [[t('Redirect address (callback)'), `${root}/google/callback`]];
+    if (type === 'oidc') return [[t('Redirect address (callback)'), `${root}/oidc/${id}/callback`]];
+    if (type === 'saml') {
+      return [
+        [t('Assertion address (ACS)'), `${root}/saml/${id}/callback`],
+        [t('Service identifier (Entity ID)'), `${root}/saml/${id}/login`]
+      ];
+    }
+    return [];
+  }
+
   const setScim = (enabled: boolean) => {
     busy = 'scim';
     failure = null;
@@ -119,8 +132,8 @@
     }
   }
 
-  function begin(provider?: AuthProvider) {
-    mismatch = null;
+  function begin(provider?: AuthProvider, warning: typeof mismatch = null) {
+    mismatch = warning;
     editing = provider?.id ?? 'new';
     form = provider
       ? {
@@ -160,7 +173,9 @@
           ? await createProvider(values)
           : await updateProvider(editing as string, values);
       mismatch = saved.appUrlMismatch ?? null;
-      editing = null;
+      const next = editing === 'new' && ['oidc', 'saml'].includes(saved.type) ? saved : null;
+      if (next) begin(next, mismatch);
+      else editing = null;
     });
   }
 
@@ -288,6 +303,24 @@
           </Field>
         {/if}
 
+        {#if editing === 'new' && (form.type === 'oidc' || form.type === 'saml')}
+          <p class="mb-4 text-sm text-text-muted">
+            {t('The addresses to enter at the provider appear here after saving.')}
+          </p>
+        {:else if editing}
+          {#each addressesOf(form.type, editing) as [name, address] (name)}
+            <div class="mb-4" data-component="ProviderAddress">
+              <p class="mb-1 text-sm font-medium">{name}</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <bdi dir="ltr" class="break-all rounded bg-surface px-3 py-2 font-mono text-sm">
+                  {address}
+                </bdi>
+                <CopyButton text={address} />
+              </div>
+            </div>
+          {/each}
+        {/if}
+
         <Toggle
           label={t('Enabled')}
           hint={t('Enable this provider')}
@@ -332,7 +365,7 @@
     </div>
   {/if}
 
-  <div class="mb-8 card-soft rounded-md border border-border bg-surface-raised">
+  <div class="mb-8 card-soft overflow-x-auto rounded-md border border-border bg-surface-raised">
     <table data-component="ProviderTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
@@ -355,7 +388,7 @@
                 <Button variant="quiet" onclick={() => begin(provider)}>{t('Edit')}</Button>
                 <Confirm
                   label={t('Delete')}
-                  question={t('Are you sure you want to delete this SSO provider?')}
+                  question={t('Delete this SSO provider?')}
                   disabled={busy === provider.id}
                   onconfirm={() => act(provider.id, () => deleteProvider(provider.id))}
                 />
@@ -379,14 +412,16 @@
     <Toggle
       checked={data.settings.isScimEnabled}
       label={t('Enable SCIM')}
-      hint={t('Automatically provision users and groups from your identity provider via SCIM.')}
+      hint={t(
+        'Users and groups will come from your identity provider over SCIM, without manual work.'
+      )}
       disabled={busy === 'scim'}
       onchange={(checked) => setScim(checked)}
     />
 
     <p class="mb-1 text-sm font-medium">{t('SCIM endpoint URL')}</p>
     <p class="mb-2 text-xs text-text-muted">
-      {t('Configure your identity provider with this URL to provision users and groups.')}
+      {t('Enter this address at your identity provider, and it will send users and groups here.')}
     </p>
     <div class="flex flex-wrap items-center gap-2">
       <span class="break-all rounded bg-surface px-3 py-2 font-mono text-sm">{scimUrl}</span>
@@ -396,13 +431,13 @@
 
   <h2 class="mb-4 mt-8 text-xl font-semibold">{t('SCIM tokens')}</h2>
   <p class="mb-4 text-sm text-text-muted">
-    {t('SCIM takes precedence over SSO group sync while enabled.')}
+    {t('A group tied to SCIM or to an SSO provider takes its members from there.')}
   </p>
 
   {#if created}
     <Panel
       title={t('Created SCIM token')}
-      hint={t("Make sure to copy your {{credential}} now. You won't be able to see it again!", {
+      hint={t('{{credential}}: copy it now, it is shown only once.', {
         credential: t('SCIM token')
       })}
     >
@@ -417,7 +452,7 @@
   <form onsubmit={makeToken}>
     <Panel title={t('Create token')}>
       <Field label={t('Name')}>
-        <TextInput bind:value={tokenName} placeholder={t('Enter a descriptive token name')} />
+        <TextInput bind:value={tokenName} placeholder={t('What the token is for')} />
       </Field>
       <Button type="submit" disabled={busy === 'token'}>
         {busy === 'token' ? t('Loading...') : t('Create')}
@@ -425,7 +460,7 @@
     </Panel>
   </form>
 
-  <div class="card-soft rounded-md border border-border bg-surface-raised">
+  <div class="card-soft overflow-x-auto rounded-md border border-border bg-surface-raised">
     <table data-component="ScimTokenTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
@@ -465,7 +500,7 @@
                 <Confirm
                   label={t('Revoke')}
                   question={t(
-                    'This action cannot be undone. Your identity provider will stop syncing immediately.'
+                    'There is no way to undo this. Changes sent with this token will be refused.'
                   )}
                   disabled={busy === token.id}
                   onconfirm={() => act(token.id, () => revokeScimToken(token.id))}

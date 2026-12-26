@@ -147,7 +147,7 @@
         <Confirm
           label={t('Delete group')}
           question={t(
-            'Are you sure you want to delete this group? Members will lose access to resources this group has access to.'
+            'Delete this group? Its members will lose what they could open only through it.'
           )}
           disabled={busy === 'delete'}
           onconfirm={() =>
@@ -238,7 +238,7 @@
             <Confirm
               label={t('Remove')}
               question={t(
-                'Are you sure you want to remove this user from the group? The user will lose access to resources this group has access to.'
+                'Take this person out of the group? What they could open only through it will be closed to them.'
               )}
               disabled={busy === member.id}
               onconfirm={() => act(member.id, () => removeGroupMember(data.group.id, member.id))}

@@ -4,7 +4,7 @@ import { Plugin } from '@tiptap/pm/state'
 export const EDITOR_PIN_OFFSET_VAR = '--editor-pin-offset'
 const anchors = '[data-page-header],[data-fixed-toolbar]'
 export function computePinTop() {
-  let top = 45
+  let top = 0
   if (typeof document !== 'undefined')
     for (const el of document.querySelectorAll(anchors)) {
       const box = el.getBoundingClientRect()
@@ -52,6 +52,7 @@ export const pinOffsetWatcher = {
       for (const el of document.querySelectorAll(anchors + ',body')) this.resizeObserver.observe(el)
     }
     window.addEventListener('resize', publishLater)
+    window.addEventListener('scroll', publishLater, true)
   },
   release() {
     if (!this.refs || --this.refs) return
@@ -59,6 +60,7 @@ export const pinOffsetWatcher = {
     this.resizeObserver?.disconnect()
     this.resizeObserver = null
     window.removeEventListener('resize', publishLater)
+    window.removeEventListener('scroll', publishLater, true)
     document.documentElement.style.removeProperty(EDITOR_PIN_OFFSET_VAR)
     this.lastValue = -1
   },
@@ -82,6 +84,7 @@ export const TableHeaderPin = Extension.create<{ offset?: () => number }>({
             for (const wrap of tracked) {
               const table = wrap.querySelector('table')
               const header = table?.rows[0]
+              const fits = wrap.scrollWidth <= wrap.clientWidth + 1
               if (
                 !header ||
                 !table ||
@@ -90,9 +93,9 @@ export const TableHeaderPin = Extension.create<{ offset?: () => number }>({
                 wrap.parentElement?.closest('table')
               ) {
                 clear(wrap)
+                wrap.classList.toggle('tableWrapperNoOverflow', fits)
                 continue
               }
-              const fits = wrap.scrollWidth <= wrap.clientWidth + 1
               wrap.classList.add('tableHeaderPinned')
               wrap.classList.toggle('tableWrapperNoOverflow', fits)
               wrap.style.setProperty('--table-pin-top', top + 'px')

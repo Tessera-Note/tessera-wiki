@@ -3,7 +3,7 @@ import { ApiError } from '$lib/api/client';
 
 export type ImageKind = 'avatar' | 'workspace-icon' | 'space-icon';
 
-export const IMAGE_ACCEPT = 'image/png,image/jpeg,image/gif,image/webp,image/svg+xml';
+export const IMAGE_ACCEPT = 'image/png,image/jpeg';
 
 async function fail(response: Response): Promise<never> {
   const text = await response.text();

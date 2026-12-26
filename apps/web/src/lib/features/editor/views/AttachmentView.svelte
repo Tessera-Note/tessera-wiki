@@ -4,7 +4,7 @@
     normalizeFileUrl,
     resolveMediaErrorStatus
   } from '@tessera/editor-ext';
-  import { IconDownload, IconFileTypePdf, IconLoader2, IconPaperclip } from '@tabler/icons-svelte';
+  import { IconDownload, IconFileTypePdf, IconPaperclip } from '@tabler/icons-svelte';
   import { attachmentInfo, formatBytes } from '$lib/features/page/services/attachments';
   import { locale } from '$lib/stores/i18n.svelte';
   import type { NodeViewProps } from '../node-view.svelte';
@@ -19,8 +19,6 @@
   const size = $derived(attributes.size as number | null);
   const mime = $derived(String(attributes.mime ?? ''));
   const attachmentId = $derived(String(attributes.attachmentId ?? ''));
-
-  const loading = $derived(!url && Boolean(attributes.placeholder));
 
   const isPdf = $derived(mime === 'application/pdf' || name.toLowerCase().endsWith('.pdf'));
 
@@ -70,16 +68,10 @@
   class:outline-accent={selected}
 >
   <span class="shrink-0 text-text-muted">
-    {#if loading}
-      <IconLoader2 size={18} stroke={1.7} class="animate-spin" />
-    {:else}
-      <IconPaperclip size={18} stroke={1.7} />
-    {/if}
+    <IconPaperclip size={18} stroke={1.7} />
   </span>
 
-  <span class="min-w-0 flex-1 truncate text-sm text-text">
-    {loading ? t('Uploading {{name}}', { name }) : name}
-  </span>
+  <span class="min-w-0 flex-1 truncate text-sm text-text">{name}</span>
 
   <span class="shrink-0 text-xs text-text-muted">{formatBytes(size)}</span>
 

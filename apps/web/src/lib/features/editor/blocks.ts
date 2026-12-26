@@ -346,7 +346,14 @@ export function findBlocks(
   translate: (key: string) => string,
   blocks: readonly Block[] = BLOCKS
 ): Block[] {
-  const search = query.toLowerCase().trim();
+  if (/\s/.test(query)) {
+    const plain = (text: string) => text.toLowerCase().replace(/[\s-]+/g, ' ');
+    const words = plain(query);
+    return blocks.filter(({ label }) =>
+      [label, translate(label)].some((name) => plain(name).includes(words))
+    );
+  }
+  const search = query.toLowerCase();
 
   const matched = search
     ? blocks.filter(

@@ -115,7 +115,7 @@
   );
 
   const question = $derived.by(() => {
-    const raw = t('Type the space name <b>{{spaceName}}</b> to confirm your action.');
+    const raw = t('To confirm, type the name of the space: <b>{{spaceName}}</b>');
     const start = raw.indexOf('<b>');
     const end = raw.indexOf('</b>');
     const name = data.space.name ?? '';
@@ -206,7 +206,7 @@
       <Field label={t('Space description')}>
         <Textarea
           bind:value={description}
-          placeholder={t('e.g Space for sales team to collaborate')}
+          placeholder={t('For example, plans and reports of the sales team')}
           disabled={!manager}
         />
       </Field>
@@ -264,69 +264,71 @@
       {/if}
     {/if}
 
-    <table data-component="SpaceMemberTable" class="w-full text-start text-sm">
-      <thead class="border-b border-border text-text-muted">
-        <tr>
-          <th class="p-2 font-medium">{t('Name')}</th>
-          <th class="p-2 font-medium">{t('Role')}</th>
-          <th class="p-2"></th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each data.members as member (member.id)}
-          <tr class="border-b border-border last:border-0">
-            <td class="p-2">
-              <p>{member.name ?? member.email ?? t('Unknown')}</p>
-              <p class="text-xs text-text-muted">
-                {member.type === 'group' ? t('Group') : (member.email ?? t('User'))}
-              </p>
-            </td>
-            <td class="p-2">
-              {#if manager}
-                <Select
-                  compact
-                  value={member.role}
-                  options={roleOptions}
-                  disabled={busy === member.id}
-                  onchange={(next) =>
-                    act(member.id, async () => {
-                      await changeSpaceMemberRole({
-                        spaceId: data.space.id,
-                        role: next,
-                        userId: member.userId ?? undefined,
-                        groupId: member.groupId ?? undefined
-                      });
-                      await invalidateAll();
-                    })}
-                />
-              {:else}
-                {t(SPACE_ROLES.find((one) => one.value === member.role)?.label ?? member.role)}
-              {/if}
-            </td>
-            <td class="p-2 text-end">
-              {#if manager}
-                <Confirm
-                  label={t('Remove')}
-                  question={t(
-                    'Are you sure you want to remove this user from the space? The user will lose all access to this space.'
-                  )}
-                  disabled={busy === member.id}
-                  onconfirm={() =>
-                    act(member.id, async () => {
-                      await removeSpaceMember({
-                        spaceId: data.space.id,
-                        userId: member.userId ?? undefined,
-                        groupId: member.groupId ?? undefined
-                      });
-                      await invalidateAll();
-                    })}
-                />
-              {/if}
-            </td>
+    <div class="overflow-x-auto">
+      <table data-component="SpaceMemberTable" class="w-full text-start text-sm">
+        <thead class="border-b border-border text-text-muted">
+          <tr>
+            <th class="p-2 font-medium">{t('Name')}</th>
+            <th class="p-2 font-medium">{t('Role')}</th>
+            <th class="p-2"></th>
           </tr>
-        {/each}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {#each data.members as member (member.id)}
+            <tr class="border-b border-border last:border-0">
+              <td class="p-2">
+                <p>{member.name ?? member.email ?? t('Unknown')}</p>
+                <p class="text-xs text-text-muted">
+                  {member.type === 'group' ? t('Group') : (member.email ?? t('User'))}
+                </p>
+              </td>
+              <td class="p-2">
+                {#if manager}
+                  <Select
+                    compact
+                    value={member.role}
+                    options={roleOptions}
+                    disabled={busy === member.id}
+                    onchange={(next) =>
+                      act(member.id, async () => {
+                        await changeSpaceMemberRole({
+                          spaceId: data.space.id,
+                          role: next,
+                          userId: member.userId ?? undefined,
+                          groupId: member.groupId ?? undefined
+                        });
+                        await invalidateAll();
+                      })}
+                  />
+                {:else}
+                  {t(SPACE_ROLES.find((one) => one.value === member.role)?.label ?? member.role)}
+                {/if}
+              </td>
+              <td class="p-2 text-end">
+                {#if manager}
+                  <Confirm
+                    label={t('Remove')}
+                    question={t(
+                      'Remove this member from the space? What was open only through this membership will be closed.'
+                    )}
+                    disabled={busy === member.id}
+                    onconfirm={() =>
+                      act(member.id, async () => {
+                        await removeSpaceMember({
+                          spaceId: data.space.id,
+                          userId: member.userId ?? undefined,
+                          groupId: member.groupId ?? undefined
+                        });
+                        await invalidateAll();
+                      })}
+                  />
+                {/if}
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
   </Panel>
 
   {#if manager}
@@ -335,7 +337,7 @@
         <Toggle
           checked={data.space.disablePublicSharing === true}
           label={t('Disable public sharing')}
-          hint={t('Prevent pages in this space from being shared publicly.')}
+          hint={t('Nobody will be able to publish pages of this space by a link.')}
           disabled={busy === 'sharing'}
           onchange={(next) => setFlag('sharing', { disablePublicSharing: next })}
         />
@@ -343,7 +345,7 @@
       <Toggle
         checked={data.space.allowViewerComments === true}
         label={t('Allow viewers to comment')}
-        hint={t('Allow viewers to add comments on pages in this space.')}
+        hint={t('People who can only read this space will be able to comment on its pages.')}
         disabled={busy === 'comments'}
         onchange={(next) => setFlag('comments', { allowViewerComments: next })}
       />
@@ -352,13 +354,13 @@
     <Panel
       title={t('Delete space')}
       hint={t(
-        'All pages, comments, attachments and permissions in this space will be deleted irreversibly.'
+        'The space goes away with its pages, comments, files and access rights, and nothing can bring it back.'
       )}
     >
       {#if removing}
         <div data-component="DeleteSpace">
           <p class="mb-1 text-sm font-medium text-danger">
-            {t('Are you sure you want to delete this space?')}
+            {t('Delete this space?')}
           </p>
           <p class="mb-2 text-sm text-text-muted">
             {question.before}<strong class="text-text">{question.name}</strong>{question.after}

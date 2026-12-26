@@ -61,7 +61,7 @@
       checked={data.settings.mcpEnabled}
       label={t('Enable MCP server')}
       hint={t(
-        'Enable the MCP server to allow AI assistants and tools to interact with your workspace content.'
+        'Let AI assistants and other programs work with the pages of the workspace over MCP.'
       )}
       disabled={busy}
       onchange={toggle}
@@ -91,9 +91,7 @@
         </button>
       </div>
       <p class="text-sm text-text-muted">
-        {t(
-          'Use your API key for authentication. You can manage API keys in your account settings.'
-        )}
+        {t('Programs sign in with an API key. Your keys are in the settings of your account.')}
       </p>
     {/if}
   </Panel>

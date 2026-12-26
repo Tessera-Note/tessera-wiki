@@ -14,11 +14,3 @@ export async function pageNodeToDocxBuffer(
   const { createWord, Packer } = await import('./converters/word.js')
   return Packer.toBuffer(await createWord(doc, getImageBuffer, options))
 }
-export async function pageNodeToDocxBlob(
-  doc: PMNode,
-  getImageBuffer?: DocxImageResolver,
-  options: DocxOptions = {},
-): Promise<Blob> {
-  const { createWord, Packer } = await import('./converters/word.js')
-  return Packer.toBlob(await createWord(doc, getImageBuffer, options))
-}

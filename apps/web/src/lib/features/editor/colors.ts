@@ -1,27 +1,20 @@
 export type Swatch = { name: string; color: string };
 
-export const TEXT_COLORS: readonly Swatch[] = [
-  { name: 'Default', color: '' },
-  { name: 'Blue', color: '#2563EB' },
-  { name: 'Green', color: '#008A00' },
-  { name: 'Purple', color: '#9333EA' },
-  { name: 'Red', color: '#E00000' },
-  { name: 'Yellow', color: '#EAB308' },
-  { name: 'Orange', color: '#FFA500' },
-  { name: 'Pink', color: '#BA4081' },
-  { name: 'Gray', color: '#A8A29E' },
-  { name: 'Brown', color: '#92400E' }
-];
+const PAIRS = [
+  ['Default', '', ''],
+  ['Blue', '#2563EB', '#98d8f2'],
+  ['Green', '#008A00', '#7edb6c'],
+  ['Purple', '#9333EA', '#e0d6ed'],
+  ['Red', '#E00000', '#ffc6c2'],
+  ['Yellow', '#EAB308', '#faf594'],
+  ['Orange', '#FFA500', '#f5c8a9'],
+  ['Pink', '#BA4081', '#f5cfe0'],
+  ['Gray', '#A8A29E', '#dfdfd7'],
+  ['Brown', '#92400E', '#d7c4b7']
+] as const;
 
-export const HIGHLIGHT_COLORS: readonly Swatch[] = [
-  { name: 'Default', color: '' },
-  { name: 'Blue', color: '#98d8f2' },
-  { name: 'Green', color: '#7edb6c' },
-  { name: 'Purple', color: '#e0d6ed' },
-  { name: 'Red', color: '#ffc6c2' },
-  { name: 'Yellow', color: '#faf594' },
-  { name: 'Orange', color: '#f5c8a9' },
-  { name: 'Pink', color: '#f5cfe0' },
-  { name: 'Gray', color: '#dfdfd7' },
-  { name: 'Brown', color: '#d7c4b7' }
-];
+export const TEXT_COLORS: readonly Swatch[] = PAIRS.map(([name, color]) => ({ name, color }));
+export const HIGHLIGHT_COLORS: readonly Swatch[] = PAIRS.map(([name, , color]) => ({
+  name,
+  color
+}));

@@ -104,7 +104,7 @@
     <div class="mb-8 card-soft rounded-md border border-border bg-surface-raised p-5">
       <h2 class="mb-2 text-lg font-medium">{t('Personal space')}</h2>
       <p class="mb-4 text-sm text-text-muted">
-        {t('Members can create their own personal space.')}
+        {t('Each member may have a space of their own.')}
       </p>
       <Button disabled={busy} onclick={makePersonal}>
         {busy ? t('Loading...') : t('Create personal space')}

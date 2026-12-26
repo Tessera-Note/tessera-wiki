@@ -4,22 +4,19 @@ CREATE OR REPLACE FUNCTION public.attachments_tsvector_trigger()
  RETURNS trigger
  LANGUAGE plpgsql
 AS $function$
-    begin
-        new.tsv := to_tsvector(
-          'tessera_search',
-          f_unaccent(substring(coalesce(new.text_content, ''), 1, 1000000))
-        );
-        return new;
-    end;
-    $function$
+DECLARE
+  readable text := left(new.text_content, 1000000);
+BEGIN
+  new.tsv := coalesce(to_tsvector('tessera_search', f_unaccent(readable)), '');
+  RETURN new;
+END
+$function$
 ;
 CREATE OR REPLACE FUNCTION public.f_unaccent(text)
  RETURNS text
  LANGUAGE sql
  IMMUTABLE PARALLEL SAFE STRICT
-AS $function$
-      SELECT unaccent('unaccent', $1);
-    $function$
+AS $function$ SELECT unaccent('unaccent'::regdictionary, $1) $function$
 ;
 CREATE OR REPLACE FUNCTION public.gen_uuid_v7()
  RETURNS uuid
@@ -57,12 +54,13 @@ CREATE OR REPLACE FUNCTION public.pages_tsvector_trigger()
  RETURNS trigger
  LANGUAGE plpgsql
 AS $function$
-    begin
-        new.tsv :=
-                  setweight(to_tsvector('tessera_search', f_unaccent(coalesce(new.title, ''))), 'A') ||
-                  setweight(to_tsvector('tessera_search', f_unaccent(substring(coalesce(new.text_content, ''), 1, 1000000))), 'B');
-        return new;
-    end;
-    $function$
+DECLARE
+  heading tsvector := coalesce(to_tsvector('tessera_search', f_unaccent(new.title)), '');
+  content tsvector := coalesce(to_tsvector('tessera_search', f_unaccent(left(new.text_content, 1000000))), '');
+BEGIN
+  new.tsv := setweight(heading, 'A') || setweight(content, 'B');
+  RETURN new;
+END
+$function$
 ;
 CREATE TEXT SEARCH CONFIGURATION tessera_search ( COPY = russian );

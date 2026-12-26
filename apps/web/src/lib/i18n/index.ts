@@ -63,6 +63,22 @@ export function normalizeLocale(candidate: string | null | undefined): string {
   );
 }
 
+export function acceptedLocale(header: string | null | undefined): string | null {
+  const wanted = (header ?? '')
+    .split(',')
+    .map((part) => {
+      const [code, ...rest] = part.trim().split(';');
+      const quality = rest.map((one) => /^\s*q=([\d.]+)\s*$/.exec(one)?.[1]).find(Boolean);
+      return { language: code.split('-')[0].toLowerCase(), code, quality: Number(quality ?? 1) };
+    })
+    .filter((one) => one.quality > 0)
+    .sort((a, b) => b.quality - a.quality);
+  const known = wanted.find(({ language }) =>
+    LOCALE_CODES.some((one) => one.split('-')[0] === language)
+  );
+  return known ? normalizeLocale(known.code) : null;
+}
+
 export async function loadDictionary(
   candidate: string,
   fetcher: typeof fetch = fetch

@@ -163,15 +163,22 @@ export async function importArchive(values: {
   return (await response.json()) as FileTask;
 }
 
-export function listImportTasks(
-  cursor?: string,
-  fetcher?: typeof fetch,
-  headers?: Record<string, string>
-) {
-  return post<{
-    items: FileTask[];
-    meta: { limit: number; hasNextPage: boolean; nextCursor: string | null };
-  }>('/api/file-tasks', { cursor }, { fetcher, headers });
+const TASKS_SHOWN = 20;
+const TASK_PAGES = 5;
+
+export async function listImportTasks(fetcher?: typeof fetch, headers?: Record<string, string>) {
+  const found: FileTask[] = [];
+  let cursor: string | null | undefined;
+  for (let page = 0; page < TASK_PAGES && found.length < TASKS_SHOWN; page++) {
+    const { items, meta } = await post<{
+      items: FileTask[];
+      meta: { limit: number; hasNextPage: boolean; nextCursor: string | null };
+    }>('/api/file-tasks', { cursor, limit: 100 }, { fetcher, headers });
+    found.push(...items.filter((one) => one.type === 'import'));
+    cursor = meta.nextCursor;
+    if (!cursor) break;
+  }
+  return found.slice(0, TASKS_SHOWN);
 }
 
 export function importTaskInfo(fileTaskId: string, fetcher?: typeof fetch) {

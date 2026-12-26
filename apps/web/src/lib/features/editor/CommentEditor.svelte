@@ -14,8 +14,17 @@
     userId?: string | null;
     fail: (error: unknown) => void;
     onsubmit?: () => void;
+    focused?: boolean;
   };
-  const { initial, placeholder, spaceId = null, userId = null, fail, onsubmit }: Props = $props();
+  const {
+    initial,
+    placeholder,
+    spaceId = null,
+    userId = null,
+    fail,
+    onsubmit,
+    focused = false
+  }: Props = $props();
 
   const t = $derived(locale.t);
 
@@ -47,6 +56,7 @@
         element: host,
         extensions: commentExtensions(placeholder ?? t('Write a comment')),
         content: (untrack(() => initial) as never) ?? undefined,
+        autofocus: untrack(() => focused) && 'end',
         editorProps: {
           attributes: {
             class: 'tessera-comment focus:outline-none',

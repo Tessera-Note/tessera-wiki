@@ -31,9 +31,10 @@ export type TriggerRule = {
   char: string;
   minQuery: number;
   maxQuery?: number;
+  spaces?: boolean;
 };
 
-export const SLASH: TriggerRule = { char: '/', minQuery: 0 };
+export const SLASH: TriggerRule = { char: '/', minQuery: 0, spaces: true };
 export const MENTION: TriggerRule = { char: '@', minQuery: 0 };
 export const EMOJI: TriggerRule = { char: ':', minQuery: 2 };
 
@@ -63,7 +64,7 @@ export function readTrigger(state: SuggestState, rules: readonly TriggerRule[]):
     const query = before.slice(at + rule.char.length);
     if (query.length < rule.minQuery) continue;
     if (query.length > (rule.maxQuery ?? DEFAULT_MAX_QUERY)) continue;
-    if (/\s/.test(query)) continue;
+    if ((rule.spaces ? /^\s/ : /\s/).test(query)) continue;
     if (query.includes(LEAF)) continue;
 
     if (at <= bestAt) continue;

@@ -116,7 +116,7 @@
     embeddingDriver = found.embeddingDriver ?? '';
     embeddingBaseUrl = found.embeddingBaseUrl ?? '';
     embeddingModel = found.embeddingModel ?? '';
-    webSearchDriver = found.webSearchDriver ?? '';
+    webSearchDriver = found.webSearchDriver || 'searxng';
     webSearchBaseUrl = found.webSearchBaseUrl ?? '';
     apiKey = '';
     embeddingApiKey = '';

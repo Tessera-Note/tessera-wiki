@@ -189,7 +189,7 @@
           {/if}
           {#if asking === comment.id}
             <span class="flex flex-wrap items-center gap-2 text-danger">
-              {t('Are you sure you want to delete this comment?')}
+              {t('Delete this comment?')}
               <button
                 class="hover:underline"
                 type="button"

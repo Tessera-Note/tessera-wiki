@@ -50,6 +50,7 @@
   bind:this={host}
   data-component="MediaView"
   class="relative my-2 inline-block max-w-full rounded"
+  class:w-full={kind === 'audio'}
   class:outline={selected}
   class:outline-2={selected}
   class:outline-accent={selected}

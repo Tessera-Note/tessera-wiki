@@ -295,24 +295,12 @@ importers:
       '@tiptap/extension-link':
         specifier: 3.35.3
         version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-      '@tiptap/extension-list':
-        specifier: 3.35.3
-        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
       '@tiptap/extension-table':
         specifier: 3.35.3
         version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
       '@tiptap/extension-unique-id':
         specifier: 3.35.3
         version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-      '@tiptap/starter-kit':
-        specifier: 3.35.3
-        version: 3.35.3
-      '@tiptap/suggestion':
-        specifier: 3.35.3
-        version: 3.35.3(@floating-ui/dom@1.7.3)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-      diff:
-        specifier: 9.0.0
-        version: 9.0.0
       docx:
         specifier: 9.18.0
         version: 9.18.0
@@ -341,13 +329,16 @@ importers:
         specifier: 1.0.2
         version: 1.0.2
     devDependencies:
-      '@sveltejs/vite-plugin-svelte':
-        specifier: 6.2.4
-        version: 6.2.4(svelte@5.56.8(@typescript-eslint/types@8.57.1))(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3))
       '@tiptap/core':
         specifier: 3.35.3
         version: 3.35.3(@tiptap/pm@3.35.3)
+      '@tiptap/extension-list':
+        specifier: 3.35.3
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
       '@tiptap/pm':
+        specifier: 3.35.3
+        version: 3.35.3
+      '@tiptap/starter-kit':
         specifier: 3.35.3
         version: 3.35.3
       '@types/node':
@@ -368,24 +359,12 @@ importers:
       jszip:
         specifier: 3.10.2
         version: 3.10.2
-      playwright-core:
-        specifier: 1.66.1
-        version: 1.66.1
       prettier:
         specifier: 3.10.3
         version: 3.10.3
-      svelte:
-        specifier: 5.56.8
-        version: 5.56.8(@typescript-eslint/types@8.57.1)
-      svelte-check:
-        specifier: 4.8.1
-        version: 4.8.1(picomatch@4.0.4)(svelte@5.56.8(@typescript-eslint/types@8.57.1))(typescript@5.9.3)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
-      vite:
-        specifier: 7.3.8
-        version: 7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3)
 
 packages:
 
@@ -1924,21 +1903,6 @@ packages:
     resolution: {integrity: sha512-7DhNT+Yc8xTaWsMpTRokkpr1WBuI/LGK2EI+s5m2f/5YkfP2IhRP6e6fzf3Q5CeuwFmBD64rNWxPPVdtCpcybQ==, tarball: https://registry.npmjs.org/@sveltejs/load-config/-/load-config-0.2.4.tgz}
     engines: {node: '>= 18.0.0'}
 
-  '@sveltejs/vite-plugin-svelte-inspector@5.0.2':
-    resolution: {integrity: sha512-TZzRTcEtZffICSAoZGkPSl6Etsj2torOVrx6Uw0KpXxrec9Gg6jFWQ60Q3+LmNGfZSxHRCZL7vXVZIWmuV50Ig==, tarball: https://registry.npmjs.org/@sveltejs/vite-plugin-svelte-inspector/-/vite-plugin-svelte-inspector-5.0.2.tgz}
-    engines: {node: ^20.19 || ^22.12 || >=24}
-    peerDependencies:
-      '@sveltejs/vite-plugin-svelte': ^6.0.0-next.0
-      svelte: 5.56.8
-      vite: ^6.3.0 || ^7.0.0
-
-  '@sveltejs/vite-plugin-svelte@6.2.4':
-    resolution: {integrity: sha512-ou/d51QSdTyN26D7h6dSpusAKaZkAiGM55/AKYi+9AGZw7q85hElbjK3kEyzXHhLSnRISHOYzVge6x0jRZ7DXA==, tarball: https://registry.npmjs.org/@sveltejs/vite-plugin-svelte/-/vite-plugin-svelte-6.2.4.tgz}
-    engines: {node: ^20.19 || ^22.12 || >=24}
-    peerDependencies:
-      svelte: 5.56.8
-      vite: ^6.3.0 || ^7.0.0
-
   '@sveltejs/vite-plugin-svelte@7.3.0':
     resolution: {integrity: sha512-QbRoJyD92e9R0ufeQIWRHrCC0ObcqSv/aBDdrQMoU+sypav3cDx5wytdQ6GLdXjEMO6xjrXGzfkUygng8JMv0A==, tarball: https://registry.npmjs.org/@sveltejs/vite-plugin-svelte/-/vite-plugin-svelte-7.3.0.tgz}
     engines: {node: ^20.19 || ^22.12 || >=24}
@@ -2265,13 +2229,6 @@ packages:
 
   '@tiptap/starter-kit@3.35.3':
     resolution: {integrity: sha512-0cd72+ObEXmJHpnbuEuS76YGz208gIjT95jL/LjlkhV/YH4snWYBIbaM1RVCNjOz7oHGnQ+T4vYnt5iZE3XlWA==, tarball: https://registry.npmjs.org/@tiptap/starter-kit/-/starter-kit-3.35.3.tgz}
-
-  '@tiptap/suggestion@3.35.3':
-    resolution: {integrity: sha512-GU6rHt+ZOaadNd8QJcj4MfN9EEoe6NpxwiZ/edW6960zh6ejbglWXmYVN7qsWMIxUAVGnTrTGqKTqANJRaw+BQ==, tarball: https://registry.npmjs.org/@tiptap/suggestion/-/suggestion-3.35.3.tgz}
-    peerDependencies:
-      '@floating-ui/dom': ^1.0.0
-      '@tiptap/core': 3.35.3
-      '@tiptap/pm': 3.35.3
 
   '@tiptap/y-tiptap@3.3.3':
     resolution: {integrity: sha512-j5IndF3hmKTkOStaqTUUM6oYsPM5+mDRbDUo+yu4kVOSiewF2x9GZSHhIRKQGEF/2hmL8cNWeONgDS18fNljFg==, tarball: https://registry.npmjs.org/@tiptap/y-tiptap/-/y-tiptap-3.3.3.tgz}
@@ -2810,10 +2767,6 @@ packages:
 
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==, tarball: https://registry.npmjs.org/devlop/-/devlop-1.1.0.tgz}
-
-  diff@9.0.0:
-    resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==, tarball: https://registry.npmjs.org/diff/-/diff-9.0.0.tgz}
-    engines: {node: '>=0.3.1'}
 
   docx@9.18.0:
     resolution: {integrity: sha512-lApU3iQTEJhn1smZ7hKN5Jny4t6DXe55NOlociREr2qcBEHidUk0Z/nIi97yJqT1aUYpPpq1MFzwoFKNASd5Gg==, tarball: https://registry.npmjs.org/docx/-/docx-9.18.0.tgz}
@@ -3376,11 +3329,6 @@ packages:
   pkg-types@1.3.1:
     resolution: {integrity: sha512-/Jm5M4RvtBFVkKWRu2BLUTNP8/M2a+UwuAX+ae4770q1qVGtfjG+WTCupoZixokjmHiry8uI+dlY8KXYV5HVVQ==, tarball: https://registry.npmjs.org/pkg-types/-/pkg-types-1.3.1.tgz}
 
-  playwright-core@1.66.1:
-    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==, tarball: https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz}
-    engines: {node: '>=20'}
-    hasBin: true
-
   png-chunk-text@1.0.0:
     resolution: {integrity: sha512-DEROKU3SkkLGWNMzru3xPVgxyd48UGuMSZvioErCure6yhOc/pRH2ZV+SEn7nmaf7WNf3NdIpH+UTrRdKyq9Lw==, tarball: https://registry.npmjs.org/png-chunk-text/-/png-chunk-text-1.0.0.tgz}
 
@@ -3680,14 +3628,6 @@ packages:
       svelte: 5.56.8
       typescript: ^5.0.0 || ^6.0.0
 
-  svelte-check@4.8.1:
-    resolution: {integrity: sha512-+EYF9/vsTxIbJypB+1mFz1BU7hCPWphsk+Nl9Ox/x98I6lHvwIdeK6D0mNCUXl2U42BKIpycqvgLWVaMS7zOOg==, tarball: https://registry.npmjs.org/svelte-check/-/svelte-check-4.8.1.tgz}
-    engines: {node: '>= 18.0.0'}
-    hasBin: true
-    peerDependencies:
-      svelte: 5.56.8
-      typescript: ^5.0.0 || ^6.0.0 || ^7.1.0
-
   svelte@5.56.8:
     resolution: {integrity: sha512-PY8LOw7xP6c8IOiVqdo0sbbZVYhXRSfklOQLAUyGBKqjTX0wx/z4l/9J+PmBpmlLnxzEb1NqltxQ5/wZme/Cmg==, tarball: https://registry.npmjs.org/svelte/-/svelte-5.56.8.tgz}
     engines: {node: '>=18'}
@@ -3815,46 +3755,6 @@ packages:
   uuid@14.0.0:
     resolution: {integrity: sha512-Qo+uWgilfSmAhXCMav1uYFynlQO7fMFiMVZsQqZRMIXp0O7rR7qjkj+cPvBHLgBqi960QCoo/PH2/6ZtVqKvrg==, tarball: https://registry.npmjs.org/uuid/-/uuid-14.0.0.tgz}
     hasBin: true
-
-  vite@7.3.8:
-    resolution: {integrity: sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw==, tarball: https://registry.npmjs.org/vite/-/vite-7.3.8.tgz}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    hasBin: true
-    peerDependencies:
-      '@types/node': ^20.19.0 || >=22.12.0
-      jiti: '>=1.21.0'
-      less: ^4.0.0
-      lightningcss: ^1.21.0
-      sass: ^1.70.0
-      sass-embedded: ^1.70.0
-      stylus: '>=0.54.8'
-      sugarss: ^5.0.0
-      terser: ^5.16.0
-      tsx: ^4.8.1
-      yaml: 2.8.3
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-      jiti:
-        optional: true
-      less:
-        optional: true
-      lightningcss:
-        optional: true
-      sass:
-        optional: true
-      sass-embedded:
-        optional: true
-      stylus:
-        optional: true
-      sugarss:
-        optional: true
-      terser:
-        optional: true
-      tsx:
-        optional: true
-      yaml:
-        optional: true
 
   vite@8.0.16:
     resolution: {integrity: sha512-h9bXPmJichP5fLmVQo3PyaGSDE2n3aPuomeAlVRm0JLmt4rY6zmPKd59HYI4LNW8oTK7tlTsuC7l/m7awx9Jcw==, tarball: https://registry.npmjs.org/vite/-/vite-8.0.16.tgz}
@@ -5483,23 +5383,6 @@ snapshots:
 
   '@sveltejs/load-config@0.2.4': {}
 
-  '@sveltejs/vite-plugin-svelte-inspector@5.0.2(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.56.8(@typescript-eslint/types@8.57.1))(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3)))(svelte@5.56.8(@typescript-eslint/types@8.57.1))(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3))':
-    dependencies:
-      '@sveltejs/vite-plugin-svelte': 6.2.4(svelte@5.56.8(@typescript-eslint/types@8.57.1))(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3))
-      obug: 2.1.1
-      svelte: 5.56.8(@typescript-eslint/types@8.57.1)
-      vite: 7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3)
-
-  '@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.56.8(@typescript-eslint/types@8.57.1))(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3))':
-    dependencies:
-      '@sveltejs/vite-plugin-svelte-inspector': 5.0.2(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.56.8(@typescript-eslint/types@8.57.1))(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3)))(svelte@5.56.8(@typescript-eslint/types@8.57.1))(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3))
-      deepmerge: 4.3.1
-      magic-string: 0.30.21
-      obug: 2.1.1
-      svelte: 5.56.8(@typescript-eslint/types@8.57.1)
-      vite: 7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3)
-      vitefu: 1.1.3(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3))
-
   '@sveltejs/vite-plugin-svelte@7.3.0(svelte@5.56.8(@typescript-eslint/types@8.57.1))(vite@8.0.16(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.2.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3))':
     dependencies:
       deepmerge: 4.3.1
@@ -5804,12 +5687,6 @@ snapshots:
       '@tiptap/extension-text': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
       '@tiptap/extension-underline': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
       '@tiptap/extensions': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-      '@tiptap/pm': 3.35.3
-
-  '@tiptap/suggestion@3.35.3(@floating-ui/dom@1.7.3)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)':
-    dependencies:
-      '@floating-ui/dom': 1.7.3
-      '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
       '@tiptap/pm': 3.35.3
 
   '@tiptap/y-tiptap@3.3.3(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.4)(y-protocols@1.0.6(yjs@13.6.30))(yjs@13.6.30)':
@@ -6389,8 +6266,6 @@ snapshots:
     dependencies:
       dequal: 2.0.3
 
-  diff@9.0.0: {}
-
   docx@9.18.0:
     dependencies:
       '@types/node': 26.6.12
@@ -6968,8 +6843,6 @@ snapshots:
       mlly: 1.8.0
       pathe: 2.0.3
 
-  playwright-core@1.66.1: {}
-
   png-chunk-text@1.0.0: {}
 
   png-chunks-encode@1.0.0:
@@ -7400,19 +7273,6 @@ snapshots:
     transitivePeerDependencies:
       - picomatch
 
-  svelte-check@4.8.1(picomatch@4.0.4)(svelte@5.56.8(@typescript-eslint/types@8.57.1))(typescript@5.9.3):
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@sveltejs/load-config': 0.2.4
-      chokidar: 4.0.3
-      fdir: 6.5.0(picomatch@4.0.4)
-      picocolors: 1.1.1
-      sade: 1.8.1
-      svelte: 5.56.8(@typescript-eslint/types@8.57.1)
-      typescript: 5.9.3
-    transitivePeerDependencies:
-      - picomatch
-
   svelte@5.56.8(@typescript-eslint/types@8.57.1):
     dependencies:
       '@jridgewell/remapping': 2.3.5
@@ -7538,25 +7398,6 @@ snapshots:
 
   uuid@14.0.0: {}
 
-  vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3):
-    dependencies:
-      esbuild: 0.28.2
-      fdir: 6.5.0(picomatch@4.0.4)
-      picomatch: 4.0.4
-      postcss: 8.5.35
-      rollup: 4.62.4
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 22.20.8
-      fsevents: 2.3.3
-      jiti: 2.7.0
-      less: 4.2.0
-      lightningcss: 1.32.0
-      sugarss: 5.0.1(postcss@8.5.35)
-      terser: 5.39.0
-      tsx: 4.21.0
-      yaml: 2.8.3
-
   vite@8.0.16(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.2.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3):
     dependencies:
       lightningcss: 1.32.0
@@ -7574,10 +7415,6 @@ snapshots:
       terser: 5.39.0
       tsx: 4.21.0
       yaml: 2.8.3
-
-  vitefu@1.1.3(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3)):
-    optionalDependencies:
-      vite: 7.3.8(@types/node@22.20.8)(jiti@2.7.0)(less@4.2.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3)
 
   vitefu@1.1.3(vite@8.0.16(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.2.0)(sugarss@5.0.1(postcss@8.5.35))(terser@5.39.0)(tsx@4.21.0)(yaml@2.8.3)):
     optionalDependencies:

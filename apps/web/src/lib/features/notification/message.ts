@@ -1,34 +1,28 @@
 import type { Notification } from './services/notifications';
 
-export function messageKey(notification: Notification): string {
-  switch (notification.type) {
-    case 'comment.user_mention':
-      return '<bold>{{name}}</bold> mentioned you in a comment';
-    case 'comment.created':
-      return '<bold>{{name}}</bold> commented on a page';
-    case 'comment.resolved':
-      return '<bold>{{name}}</bold> resolved a comment';
-    case 'page.user_mention':
-      return '<bold>{{name}}</bold> mentioned you on a page';
-    case 'page.permission_granted':
-      return notification.data?.role === 'writer'
-        ? '<bold>{{name}}</bold> gave you edit access to a page'
-        : '<bold>{{name}}</bold> gave you view access to a page';
-    case 'page.updated':
-      return '<bold>{{name}}</bold> updated a page';
-    case 'page.verified':
-      return '<bold>{{name}}</bold> verified a page';
-    case 'page.approval_requested':
-      return '<bold>{{name}}</bold> submitted a page for your approval';
-    case 'page.approval_rejected':
-      return '<bold>{{name}}</bold> returned a page for revision';
-    case 'page.verification_expiring':
-      return 'Page verification expires soon';
-    case 'page.verification_expired':
-      return 'Page verification has expired';
-    default:
-      return '';
+const PHRASES: Record<string, string> = {
+  'comment.created': '<bold>{{name}}</bold> left a comment on a page',
+  'comment.resolved': '<bold>{{name}}</bold> resolved a comment',
+  'comment.user_mention': 'A comment by <bold>{{name}}</bold> mentions you',
+  'page.user_mention': 'A page edited by <bold>{{name}}</bold> mentions you',
+  'page.updated': '<bold>{{name}}</bold> updated a page',
+  'page.verified': '<bold>{{name}}</bold> verified a page',
+  'page.approval_requested': '<bold>{{name}}</bold> asks you to approve a page',
+  'page.approval_rejected': '<bold>{{name}}</bold> asks to correct a page before it is approved',
+  'page.verification_expiring': 'Page verification expires soon',
+  'page.verification_expired': 'Page verification has expired'
+};
+
+const GRANTED = {
+  write: '<bold>{{name}}</bold> now lets you edit a page',
+  read: '<bold>{{name}}</bold> now lets you read a page'
+};
+
+export function messageKey({ type, data }: Notification): string {
+  if (type === 'page.permission_granted') {
+    return data?.access === 'writer' ? GRANTED.write : GRANTED.read;
   }
+  return Object.hasOwn(PHRASES, type) ? PHRASES[type] : '';
 }
 
 export function splitBold(text: string): [string, string, string] {

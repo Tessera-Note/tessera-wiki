@@ -97,10 +97,12 @@
     <p class="text-sm text-text-muted">{t('Loading...')}</p>
   {:else if found.status === 'no_access'}
     <p class="text-sm text-text-muted">
-      {t("You don't have access to this synced block")}
+      {t('This synced block is not open to you')}
     </p>
   {:else if found.status === 'not_found'}
-    <p class="text-sm text-text-muted">{t('The original synced block no longer exists')}</p>
+    <p class="text-sm text-text-muted">
+      {t('The block shown here has been deleted from its page')}
+    </p>
   {:else}
     <DocumentView content={found.content} />
   {/if}

@@ -35,7 +35,7 @@ services:
     restart: unless-stopped
 
   tessera-server:
-    image: ghcr.io/tessera-note/tessera-server:${TESSERA_VERSION:-1.1.0}
+    image: ghcr.io/tessera-note/tessera-server:${TESSERA_VERSION:-1.1.1}
     container_name: tessera-server
     depends_on:
       tessera-schema-rest:
@@ -92,7 +92,7 @@ services:
     restart: unless-stopped
 
   tessera-web:
-    image: ghcr.io/tessera-note/tessera-web:${TESSERA_VERSION:-1.1.0}
+    image: ghcr.io/tessera-note/tessera-web:${TESSERA_VERSION:-1.1.1}
     container_name: tessera-web
     environment:
       API_INTERNAL_URL: http://tessera-server:3000
@@ -103,7 +103,7 @@ services:
     restart: unless-stopped
 
   tessera-collab:
-    image: ghcr.io/tessera-note/tessera-collab:${TESSERA_VERSION:-1.1.0}
+    image: ghcr.io/tessera-note/tessera-collab:${TESSERA_VERSION:-1.1.1}
     container_name: tessera-collab
     environment:
       HOST: 0.0.0.0
@@ -113,7 +113,7 @@ services:
     restart: unless-stopped
 
   tessera-hub:
-    image: ghcr.io/tessera-note/tessera-hub:${TESSERA_VERSION:-1.1.0}
+    image: ghcr.io/tessera-note/tessera-hub:${TESSERA_VERSION:-1.1.1}
     container_name: tessera-hub
     depends_on:
       tessera-hub-db:
@@ -123,7 +123,7 @@ services:
       HUB_PUBLIC_URL: ${APP_URL:-http://localhost:${LOCAL_PORT:-8080}}/hub
       HUB_SUPPORT_EMAIL: ${HUB_SUPPORT_EMAIL:-${MAIL_FROM_ADDRESS:-tessera@localhost}}
       # The version shown on the release list, the same as in the images.
-      HUB_SEED_RELEASE_VERSION: ${TESSERA_VERSION:-1.1.0}
+      HUB_SEED_RELEASE_VERSION: ${TESSERA_VERSION:-1.1.1}
       HOST: 0.0.0.0
       PORT: 4000
     restart: unless-stopped

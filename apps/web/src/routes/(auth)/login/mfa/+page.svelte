@@ -40,7 +40,7 @@
 >
   <h1 class="mb-2 text-center text-2xl font-medium">{t('Two-factor authentication')}</h1>
   <p class="mb-6 text-sm text-text-muted">
-    {t('Enter the 6-digit code found in your authenticator app')}
+    {t('Six digits from your authenticator app')}
   </p>
 
   <Field

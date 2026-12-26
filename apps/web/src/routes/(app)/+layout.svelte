@@ -4,17 +4,21 @@
   import { page } from '$app/state';
   import {
     IconAdjustments,
+    IconBell,
     IconCertificate,
     IconHistory,
     IconKey,
     IconLock,
+    IconLogout,
     IconMenu2,
+    IconMoon,
     IconPencil,
     IconSettings,
     IconShieldCheck,
     IconShieldLock,
     IconSparkles,
     IconStarFilled,
+    IconSun,
     IconTrash,
     IconUser,
     IconUsers,
@@ -231,6 +235,7 @@
 <div data-section="app" class="min-h-screen bg-surface text-text">
   <header
     data-component="AppHeader"
+    data-page-header
     class="fixed inset-x-0 top-0 z-20 flex h-header items-center justify-between gap-4 border-b border-border bg-surface-muted px-4"
   >
     <span class="lg:hidden">
@@ -257,27 +262,39 @@
       <kbd class="rounded border border-border px-1 text-xs">{shortcut}</kbd>
     </button>
 
-    <div class="flex items-center gap-1 text-sm">
+    <div class="flex shrink-0 items-center gap-1 text-sm">
       <a
-        class="flex items-center gap-1 rounded px-3 py-1.5 font-medium text-text-muted hover:bg-surface-hover"
+        class="flex items-center gap-1 rounded px-2 py-1.5 font-medium text-text-muted hover:bg-surface-hover md:px-3"
         href="/notifications"
+        title={t('Notifications')}
       >
-        {t('Notifications')}
+        <IconBell class="md:hidden" size={18} stroke={1.7} aria-hidden="true" />
+        <span class="max-md:sr-only">{t('Notifications')}</span>
         {#if data.unread > 0}
           <span class="rounded-full bg-accent px-1.5 text-xs text-accent-text">{data.unread}</span>
         {/if}
       </a>
       <button
-        class="rounded px-3 py-1.5 font-medium text-text-muted hover:bg-surface-hover"
+        class="rounded px-2 py-1.5 font-medium text-text-muted hover:bg-surface-hover md:px-3"
+        title={theme.current === 'dark' ? t('Light mode') : t('Dark mode')}
         onclick={() => theme.toggle()}
       >
-        {theme.current === 'dark' ? t('Light mode') : t('Dark mode')}
+        {#if theme.current === 'dark'}
+          <IconSun class="md:hidden" size={18} stroke={1.7} aria-hidden="true" />
+        {:else}
+          <IconMoon class="md:hidden" size={18} stroke={1.7} aria-hidden="true" />
+        {/if}
+        <span class="max-md:sr-only">
+          {theme.current === 'dark' ? t('Light mode') : t('Dark mode')}
+        </span>
       </button>
       <button
-        class="rounded px-3 py-1.5 font-medium text-text-muted hover:bg-surface-hover"
+        class="rounded px-2 py-1.5 font-medium text-text-muted hover:bg-surface-hover md:px-3"
+        title={t('Logout')}
         onclick={signOut}
       >
-        {t('Logout')}
+        <IconLogout class="md:hidden rtl:-scale-x-100" size={18} stroke={1.7} aria-hidden="true" />
+        <span class="max-md:sr-only">{t('Logout')}</span>
       </button>
     </div>
   </header>
@@ -388,7 +405,7 @@
                   </button>
                   <Confirm
                     label={t('Delete')}
-                    question={t('This action cannot be undone.')}
+                    question={t('There is no way to undo this.')}
                     icon={IconTrash}
                     onconfirm={() => dropChat(chat.id)}
                   />

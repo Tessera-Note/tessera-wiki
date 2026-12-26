@@ -125,7 +125,7 @@
     </form>
   {/if}
 
-  <div class="card-soft rounded-md border border-border bg-surface-raised">
+  <div class="card-soft overflow-x-auto rounded-md border border-border bg-surface-raised">
     <table data-component="GroupTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
@@ -158,7 +158,7 @@
                 <Confirm
                   label={t('Delete')}
                   question={t(
-                    'Are you sure you want to delete this group? Members will lose access to resources this group has access to.'
+                    'Delete this group? Its members will lose what they could open only through it.'
                   )}
                   disabled={busy === group.id}
                   onconfirm={() => act(group.id, () => deleteGroup(group.id))}

@@ -6,7 +6,7 @@
 x-labels: &labels
   org.opencontainers.image.source: https://github.com/Tessera-Note/tessera-wiki
   org.opencontainers.image.licenses: AGPL-3.0-only
-  org.opencontainers.image.version: ${TESSERA_VERSION:-1.1.0}
+  org.opencontainers.image.version: ${TESSERA_VERSION:-1.1.1}
 
 services:
   tessera-web:

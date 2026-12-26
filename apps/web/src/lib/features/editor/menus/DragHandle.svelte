@@ -35,12 +35,12 @@
     }
 
     const at = editor.state.doc.resolve(found.pos);
-    if (at.depth < 1) {
+    const pos = at.depth > 0 ? at.before(1) : found.inside;
+    if (pos < 0) {
       target = null;
       return;
     }
 
-    const pos = at.before(1);
     const dom = view.nodeDOM(pos);
     if (!(dom instanceof HTMLElement)) {
       target = null;
@@ -83,6 +83,10 @@
     } catch {
       return false;
     }
+  }
+
+  function choose() {
+    if (target && select(target.pos)) editor.view.focus();
   }
 
   function dragstart(event: DragEvent) {
@@ -145,7 +149,7 @@
       aria-label={t('Drag to move')}
       ondragstart={dragstart}
       ondragend={dragend}
-      onclick={() => target && select(target.pos)}
+      onclick={choose}
     >
       <IconGripVertical size={16} stroke={1.7} />
     </button>

@@ -67,13 +67,19 @@
     failure = null;
     busy = true;
     try {
-      await ldapLogin(asking.id, { username, password });
+      const answer = await ldapLogin(asking.id, { username, password });
+      if (answer.userHasMfa || answer.requiresMfaSetup) {
+        const query = redirect ? `?redirect=${encodeURIComponent(redirect)}` : '';
+        await goto(`${answer.userHasMfa ? '/login/mfa' : '/login/mfa-setup'}${query}`);
+        return;
+      }
       await invalidateAll();
       await goto(redirect ?? '/home');
     } catch (error) {
       failure = errorText(error, t);
+    } finally {
+      busy = false;
     }
-    busy = false;
   }
 
   const ICONS: Record<string, typeof IconLock> = { google: IconBrandGoogle, ldap: IconServer };

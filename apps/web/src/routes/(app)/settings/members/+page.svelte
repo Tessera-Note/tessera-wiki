@@ -151,7 +151,7 @@
     <span class="text-sm text-text-muted">{shown.length}</span>
   </div>
 
-  <div class="mb-8 card-soft rounded-md border border-border bg-surface-raised">
+  <div class="mb-8 card-soft overflow-x-auto rounded-md border border-border bg-surface-raised">
     <table data-component="MemberTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>
@@ -263,7 +263,10 @@
   {/if}
 
   {#if link}
-    <Panel title={t('Invite link')} hint={t('Anyone with this link can join this workspace.')}>
+    <Panel
+      title={t('Invite link')}
+      hint={t('This link lets a person into the workspace, whoever it reaches.')}
+    >
       <p class="mb-3 break-all rounded bg-surface px-3 py-2 font-mono text-sm">{link}</p>
       <div class="flex gap-2">
         <CopyButton text={link ?? ''} />
@@ -302,9 +305,7 @@
               </Button>
               <Confirm
                 label={t('Revoke')}
-                question={t(
-                  'Are you sure you want to revoke this invitation? The user will not be able to join the workspace.'
-                )}
+                question={t('Revoke this invitation? Its link will stop working.')}
                 disabled={busy === invitation.id}
                 onconfirm={() => act(invitation.id, () => revokeInvitation(invitation.id))}
               />

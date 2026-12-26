@@ -2,17 +2,14 @@ import { mergeAttributes } from '@tiptap/core'
 import { Heading as StandardHeading } from '@tiptap/extension-heading'
 import { Highlight as StandardHighlight } from '@tiptap/extension-highlight'
 import { Link } from '@tiptap/extension-link'
-import {
-  CodeBlockLowlight,
-  type CodeBlockLowlightOptions as LowlightOptions,
-} from '@tiptap/extension-code-block-lowlight'
+import { CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight'
 import { Plugin, Selection, TextSelection } from '@tiptap/pm/state'
 import { GapCursor } from '@tiptap/pm/gapcursor'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { common, createLowlight } from 'lowlight'
 import { background, fields } from '../core/attributes.js'
-import { copyToClipboard } from '../core/helpers.js'
-import { customView, type ViewOptions } from '../core/view.js'
+import { copyText } from '../core/clipboard.js'
+import { blockLabels } from './labels.js'
 export const Highlight = StandardHighlight.extend({
   addAttributes: () => ({
     color: background('color', 'data-color'),
@@ -101,7 +98,7 @@ export const Heading = StandardHeading.extend({
                     const button = view.dom.ownerDocument.createElement('button')
                     button.className = 'link-btn'
                     button.type = 'button'
-                    button.setAttribute('aria-label', 'Copy link')
+                    button.setAttribute('aria-label', blockLabels.copyLink)
                     const text = button.appendChild(button.ownerDocument.createElement('span'))
                     text.className = 'link-btn-content'
                     text.textContent = '#'
@@ -110,8 +107,8 @@ export const Heading = StandardHeading.extend({
                       e.stopPropagation()
                       const url = new URL(button.ownerDocument.location.href)
                       url.hash = id
-                      copyToClipboard(url.href)
-                      text.textContent = 'Copied'
+                      copyText(url.href)
+                      text.textContent = blockLabels.copied
                       setTimeout(() => {
                         text.textContent = '#'
                       }, 1600)
@@ -130,16 +127,12 @@ export const Heading = StandardHeading.extend({
   },
 })
 
-export type CodeBlockLowlightOptions = LowlightOptions & ViewOptions
-export const CustomCodeBlock = CodeBlockLowlight.extend<CodeBlockLowlightOptions>({
+export const CustomCodeBlock = CodeBlockLowlight.extend({
   priority: 101,
   selectable: true,
   isolating: true,
   addOptions() {
-    return { ...this.parent!(), lowlight: createLowlight(common), view: null }
-  },
-  addNodeView() {
-    return customView(this.options)
+    return { ...this.parent!(), lowlight: createLowlight(common) }
   },
   addKeyboardShortcuts() {
     const parent = this.parent?.()

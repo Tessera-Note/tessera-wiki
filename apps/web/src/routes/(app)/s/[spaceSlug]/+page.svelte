@@ -76,14 +76,14 @@
 <svelte:head><title>{data.space.name ?? data.space.slug} · Tessera</title></svelte:head>
 
 <section data-route="space">
-  <div class="mb-6 flex items-start justify-between gap-4">
+  <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
     <div>
       <h1 class="mb-1 text-2xl font-semibold">{data.space.name ?? data.space.slug}</h1>
       {#if data.space.description}
         <p class="text-text-muted">{data.space.description}</p>
       {/if}
     </div>
-    <div class="flex shrink-0 items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <SpaceStar
         spaceId={data.space.id}
         name={data.space.name ?? data.space.slug}

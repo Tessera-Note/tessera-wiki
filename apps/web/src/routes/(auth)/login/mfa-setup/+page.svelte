@@ -59,7 +59,7 @@
   <h1 class="mb-2 text-center text-2xl font-medium">{t('Set up two-factor authentication')}</h1>
   <p class="mb-6 text-sm text-text-muted">
     {t(
-      'To continue accessing your workspace, you must set up two-factor authentication. This adds an extra layer of security to your account.'
+      'This workspace asks for a second sign-in step. Set it up to go on: the password alone is no longer enough.'
     )}
   </p>
 
@@ -69,7 +69,7 @@
     <p class="mb-2 text-sm">{t('Save your backup codes')}</p>
     <p class="mb-3 text-xs text-text-muted">
       {t(
-        'These codes can be used to access your account if you lose access to your authenticator app. Each code can only be used once.'
+        'If you lose your authenticator app, one of these codes will let you in. Each of them works once.'
       )}
     </p>
     <ul class="mb-4 grid grid-cols-2 gap-1 font-mono text-sm">
@@ -77,18 +77,18 @@
         <li class="rounded bg-surface px-2 py-1">{one}</li>
       {/each}
     </ul>
-    <Button onclick={go}>{t("I've saved my backup codes")}</Button>
+    <Button onclick={go}>{t('I wrote the codes down, go on')}</Button>
   {:else if secret}
     <div class="mb-3">
-      <p class="mb-2 text-sm">{t('1. Scan this QR code with your authenticator app')}</p>
-      <QrCode value={uri} label={t('1. Scan this QR code with your authenticator app')} />
+      <p class="mb-2 text-sm">{t('1. Open your authenticator app and scan this code')}</p>
+      <QrCode value={uri} label={t('1. Open your authenticator app and scan this code')} />
     </div>
-    <p class="mb-2 text-sm">{t('Enter this code manually in your authenticator app:')}</p>
+    <p class="mb-2 text-sm">{t('If the camera does not work, type this key into the app:')}</p>
     <p class="mb-3 break-all rounded bg-surface px-3 py-2 font-mono text-sm">{secret}</p>
     <p class="mb-4 break-all text-xs text-text-muted">{uri}</p>
 
     <form onsubmit={finish}>
-      <Field label={t('Enter the 6-digit code found in your authenticator app')}>
+      <Field label={t('Six digits from your authenticator app')}>
         <TextInput bind:value={code} placeholder="123456" required />
       </Field>
       <Button type="submit" wide disabled={busy}>{busy ? t('Loading...') : t('Continue')}</Button>

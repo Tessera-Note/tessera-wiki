@@ -148,6 +148,7 @@ export class Suggest {
       this.empty = this.#needs.translate('No results');
       this.choices = this.#blocks(trigger);
       this.loading = false;
+      if (/\s/.test(trigger.query) && this.choices.length === 0) this.open = false;
       return;
     }
 

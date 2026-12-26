@@ -186,11 +186,9 @@ input:is([type='email'], [type='url'], [type='password']) {
   margin-bottom: 0.5em;
 }
 
-.tessera-doc ul,
-.tessera-doc ol {
+.tessera-doc :is(ul, ol) {
+  margin-block: 0.25rem;
   padding: 0 1rem;
-  margin-top: 0.25rem;
-  margin-bottom: 0.25rem;
 }
 
 .tessera-doc ul {
@@ -201,10 +199,8 @@ input:is([type='email'], [type='url'], [type='password']) {
   list-style: decimal;
 }
 
-.tessera-doc ul p,
-.tessera-doc ol p {
-  margin-top: 0;
-  margin-bottom: 0;
+.tessera-doc :is(ul, ol) p {
+  margin-block: 0;
 }
 
 .tessera-doc h1,
@@ -407,56 +403,66 @@ input:is([type='email'], [type='url'], [type='password']) {
   font-weight: 700;
 }
 
-.tableWrapper.tableWrapperNoOverflow,
-.tableWrapper.tableWrapperNoOverflow table {
+@media not print {
+  .tableHeaderPinned > table > tbody > tr:first-child {
+    position: relative;
+    z-index: 2;
+    translate: 0 var(--table-pin-offset, 0);
+  }
+
+  .tableHeaderPinned.tableWrapperNoOverflow > table > tbody > tr:first-child {
+    position: sticky;
+    top: var(--editor-pin-offset, 90px);
+    translate: none;
+  }
+
+  .tableWrapper:not(.tableWrapperNoOverflow) {
+    overflow: auto hidden;
+  }
+}
+
+.tableWrapperNoOverflow,
+.tableWrapperNoOverflow > table {
   overflow: visible;
-}
-
-.tableWrapper.tableHeaderPinned table tr:first-child {
-  z-index: 2;
-}
-
-.tableWrapper.tableWrapperNoOverflow.tableHeaderPinned table tr:first-child {
-  position: sticky;
-  top: var(--editor-pin-offset, 90px);
-}
-
-.tableWrapper.tableHeaderPinned:not(.tableWrapperNoOverflow) table tr:first-child {
-  position: relative;
-  transform: translateY(var(--table-pin-offset, 0px));
 }
 
 .tableReadonlySortChevron {
   position: absolute;
-  top: 50%;
+  z-index: 1;
+  inset-block: 0;
   inset-inline-end: 6px;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
   width: 18px;
   height: 18px;
+  margin-block: auto;
   border-radius: 4px;
-  background: var(--surface-active);
   color: var(--text-muted);
+  background: var(--surface-active);
+  opacity: 0;
   cursor: pointer;
   user-select: none;
-  opacity: 0;
-  z-index: 1;
-  transition:
-    opacity 120ms ease,
-    background-color 120ms ease,
-    color 120ms ease;
-}
+  transition: 120ms ease;
+  transition-property: opacity, color, background-color;
 
-.tessera-doc table th:hover .tableReadonlySortChevron,
-.tableReadonlySortChevron[data-sort] {
-  opacity: 1;
-}
+  th:hover &,
+  &[data-sort] {
+    opacity: 1;
+  }
 
-.tableReadonlySortChevron:hover {
-  background: var(--surface-hover);
-  color: var(--text);
+  &:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+
+  &[data-sort] {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  @media print {
+    display: none;
+  }
 }
 
 .tableReadonlySortChevron::before {
@@ -465,91 +471,67 @@ input:is([type='email'], [type='url'], [type='password']) {
   height: 6px;
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-1px) rotate(45deg);
-}
-
-.tableReadonlySortChevron[data-sort='asc'],
-.tableReadonlySortChevron[data-sort='desc'] {
-  background: var(--accent-soft);
-  color: var(--accent);
+  rotate: 45deg;
+  translate: 0 -1px;
 }
 
 .tableReadonlySortChevron[data-sort='asc']::before {
-  transform: translateY(1px) rotate(225deg);
+  rotate: 225deg;
+  translate: 0 1px;
 }
 
 .tableReadonlySortChevron::after {
   content: attr(data-tooltip);
   position: absolute;
-  top: calc(100% + 6px);
+  z-index: 10;
+  inset-block-start: calc(100% + 6px);
   inset-inline-end: 0;
   padding: 4px 8px;
   border-radius: 4px;
-  background: var(--text);
-  color: var(--surface);
-  font-size: 12px;
   font-weight: 400;
+  font-size: 0.75rem;
   line-height: 1.4;
   white-space: nowrap;
+  color: var(--surface);
+  background: var(--text);
   opacity: 0;
-  pointer-events: none;
-  z-index: 10;
   transition: opacity 120ms ease;
+  pointer-events: none;
 }
 
 .tableReadonlySortChevron:hover::after {
   opacity: 1;
 }
 
-.table-dnd-preview {
-  padding: 0;
-  background-color: color-mix(in srgb, var(--surface) 30%, transparent);
-  backdrop-filter: blur(2px);
-}
-
-.table-dnd-drop-indicator {
-  background-color: var(--accent);
-  z-index: 3;
-}
-
-@media print {
-  .tableWrapper.tableHeaderPinned table tr:first-child {
-    position: static !important;
-    top: auto !important;
-    transform: none !important;
-  }
-
-  .tableReadonlySortChevron {
-    display: none !important;
-  }
-}
-
 .tessera-doc table {
-  border-collapse: collapse;
+  width: 100%;
   margin: 0;
   table-layout: fixed;
-  width: 100%;
+  border: solid var(--border-input);
+  border-width: 1px 0 0;
+  border-inline-start-width: 1px;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
-.tessera-doc th,
-.tessera-doc td {
-  border: 1px solid var(--border-input);
-  box-sizing: border-box;
+.tessera-doc :is(th, td) {
+  position: relative;
   min-width: 1em;
   padding: 3px 5px;
-  position: relative;
+  border: solid var(--border-input);
+  border-width: 0 0 1px;
+  border-inline-end-width: 1px;
   vertical-align: top;
+
+  p {
+    margin: 0;
+  }
 }
 
 .tessera-doc th {
-  background: var(--surface-muted);
-  font-weight: 600;
   text-align: start;
-}
-
-.tessera-doc th p,
-.tessera-doc td p {
-  margin: 0;
+  font-weight: 600;
+  background: var(--surface-muted);
 }
 
 .tessera-doc .selectedCell::after {
@@ -644,15 +626,19 @@ input:is([type='email'], [type='url'], [type='password']) {
 
 .tessera-doc [data-type='details'] {
   display: flex;
-  padding: 0.5em;
-  border-radius: 4px;
-  border: 1px solid transparent;
-  transition: border 0.3s;
   width: 100%;
-}
+  padding: 0.5em;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  transition: border-color 0.3s;
 
-.tessera-doc [data-type='details']:hover {
-  border-color: var(--border);
+  &:hover {
+    border-color: var(--border);
+  }
+
+  &:not([open]) > [data-type='detailsContainer'] > [data-type='detailsContent'] {
+    display: none;
+  }
 }
 
 .tessera-doc [data-type='detailsButton'] {
@@ -674,8 +660,7 @@ input:is([type='email'], [type='url'], [type='password']) {
 .tessera-doc [data-type='detailsContainer'] {
   flex: 1;
   padding: 4px;
-  word-break: break-word;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .tessera-doc [data-type='detailsSummary'] {
@@ -687,17 +672,6 @@ input:is([type='email'], [type='url'], [type='password']) {
 
 .tessera-doc [data-type='detailsSummary']::-webkit-details-marker {
   display: none;
-}
-
-.tessera-doc [data-type='details'] > [data-type='detailsContainer'] > [data-type='detailsContent'] {
-  display: none;
-}
-
-.tessera-doc
-  [data-type='details'][open]
-  > [data-type='detailsContainer']
-  > [data-type='detailsContent'] {
-  display: block;
 }
 
 .tessera-doc [data-type='detailsButton']::before {
@@ -717,81 +691,73 @@ input:is([type='email'], [type='url'], [type='password']) {
 
 .tessera-doc [data-type='columns'] {
   display: flex;
-  margin: 0.75rem 0;
-  padding: 0.5em 0;
-}
+  margin-block: 0.75rem;
+  padding-block: 0.5em;
 
-.tessera-doc [data-type='columns'] > [data-type='column'] {
-  flex: 1;
-  min-width: 0;
-  padding-inline-end: 1rem;
-}
+  > [data-type='column'] {
+    flex: 1;
+    min-width: 0;
 
-.tessera-doc [data-type='columns'] > [data-type='column']:last-child {
-  padding-inline-end: 0;
-}
+    &:not(:last-child) {
+      padding-inline-end: 1rem;
+    }
 
-.tessera-doc [data-type='columns'] > [data-type='column'] + [data-type='column'] {
-  border-inline-start: 1px solid transparent;
-  padding-inline-start: 1rem;
-  transition: border 0.3s;
-}
+    &:not(:first-child) {
+      padding-inline-start: 1rem;
+      border-inline-start: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+  }
 
-.tessera-doc [data-type='columns']:hover > [data-type='column'] + [data-type='column'] {
-  border-inline-start-color: var(--border);
-}
+  &:hover > [data-type='column'] {
+    border-color: var(--border);
+  }
 
-@media (max-width: 680px) {
-  .tessera-doc [data-type='columns'] {
+  @media (max-width: 680px) {
+    > [data-type='column']:not(:first-child) {
+      padding-inline-start: 0;
+      border: none;
+    }
+  }
+
+  @media screen and (max-width: 680px) {
     flex-direction: column;
-  }
-
-  .tessera-doc [data-type='columns'] > [data-type='column'] + [data-type='column'] {
-    border-inline-start: none;
-    padding-inline-start: 0;
-  }
-}
-
-@media print {
-  .tessera-doc [data-type='columns'] {
-    flex-direction: row;
   }
 }
 
 .tessera-doc .collaboration-carets__caret {
-  border-left: 1px solid currentColor;
-  border-right: 1px solid currentColor;
-  margin-left: -1px;
-  margin-right: -1px;
-  pointer-events: none;
   position: relative;
+  margin-inline: -1px;
+  border: solid currentColor;
+  border-width: 0 1px;
   word-break: normal;
+  pointer-events: none;
 }
 
 .tessera-doc .collaboration-carets__label {
+  position: absolute;
+  inset-block-start: -1.4em;
+  inset-inline-start: -1px;
+  padding: 0.1rem 0.3rem;
   border-radius: 4px;
   border-end-start-radius: 0;
-  color: #fff;
   font-size: 11px;
   font-style: normal;
   font-weight: 600;
-  inset-inline-start: -1px;
   line-height: normal;
-  padding: 0.1rem 0.3rem;
-  position: absolute;
-  top: -1.4em;
-  user-select: none;
   white-space: nowrap;
+  color: #fff;
+  user-select: none;
 }
 
 .tessera-doc .comment-mark {
-  background: rgba(255, 215, 0, 0.14);
-  border-bottom: 2px solid rgb(166, 158, 12);
-}
+  border-bottom: 2px solid #a69e0c;
+  background: rgb(255 215 0 / 14%);
 
-.tessera-doc .comment-mark.resolved {
-  background: none;
-  border-bottom: none;
+  &.resolved {
+    border: none;
+    background: none;
+  }
 }
 
 .tessera-doc .search-result {
@@ -827,14 +793,12 @@ input:is([type='email'], [type='url'], [type='password']) {
   list-style: decimal;
 }
 
-.tessera-comment .is-editor-empty:first-child::before,
-.tessera-comment .is-empty::before,
-.tessera-doc .is-empty::before {
+:is(.tessera-doc, .tessera-comment) .is-empty::before {
   content: attr(data-placeholder);
   float: inline-start;
+  height: 0;
   color: var(--text-muted);
   pointer-events: none;
-  height: 0;
 }
 
 .chat-answer > * + * {

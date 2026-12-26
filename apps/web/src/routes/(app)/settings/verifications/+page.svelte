@@ -163,7 +163,7 @@
     {/if}
   </div>
 
-  <div class="card-soft rounded-md border border-border bg-surface-raised">
+  <div class="card-soft overflow-x-auto rounded-md border border-border bg-surface-raised">
     <table data-component="VerificationTable" class="w-full text-start text-sm">
       <thead class="border-b border-border text-text-muted">
         <tr>

@@ -57,7 +57,9 @@ const handlers = {
   'pdf-to-html': async (body) => ({ html: await htmlFromPdf(body.pdf || '') }),
 };
 
-const LIMITS = { 'pdf-to-html': MAX_PDF_BODY };
+const MAX_DOCX_BODY = 144 * 1024 * 1024;
+
+const LIMITS = { 'pdf-to-html': MAX_PDF_BODY, 'json-to-docx': MAX_DOCX_BODY };
 
 function emptyDocument() {
   return { type: 'doc', content: [] };
@@ -68,11 +70,10 @@ async function readBody(request, limit = MAX_BODY) {
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > limit) {
-      throw new Error('body too large');
-    }
-    chunks.push(chunk);
+    if (size <= limit) chunks.push(chunk);
+    else chunks.length = 0;
   }
+  if (size > limit) throw new Error('body too large');
   if (!chunks.length) return {};
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }

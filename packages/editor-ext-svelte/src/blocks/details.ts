@@ -1,141 +1,141 @@
-import { Node, InputRule, mergeAttributes, findParentNode, type Command } from '@tiptap/core'
-import { Fragment } from '@tiptap/pm/model'
+import { InputRule, Node, findParentNode, mergeAttributes, type Command } from '@tiptap/core'
+import type { Node as PMNode } from '@tiptap/pm/model'
 import { Selection } from '@tiptap/pm/state'
+import type { EditorView } from '@tiptap/pm/view'
 import type { HtmlOptions } from '../core/attributes.js'
+import { continueBelow, frame } from '../core/blocks.js'
+import { blockLabels } from '../editing/labels.js'
 
-declare module '@tiptap/core' {
-  interface Commands<ReturnType> {
-    details: {
-      setDetails: () => ReturnType
-      unsetDetails: () => ReturnType
-      toggleDetails: () => ReturnType
-    }
+const around = findParentNode((node) => node.type.name === 'details')
+
+const fold: Command = ({ tr, dispatch }) => {
+  const { details, detailsSummary, detailsContent } = tr.doc.type.schema.nodes
+  const { $from, $to } = tr.selection
+  const range = $from.blockRange($to)
+  if (!details || !detailsSummary || !detailsContent || !range) return false
+
+  const body = tr.doc.slice(range.start, range.end).content
+  const { parent, startIndex, endIndex } = range
+  if (!detailsContent.validContent(body) || !parent.canReplaceWith(startIndex, endIndex, details))
+    return false
+  if (dispatch) {
+    const section = [detailsSummary.create(), detailsContent.create(null, body)]
+    tr.replaceWith(range.start, range.end, details.create({ open: true }, section))
+    tr.setSelection(Selection.near(tr.doc.resolve(range.start + 2)))
+  }
+  return true
+}
+
+const unfold: Command = ({ tr, dispatch }) => {
+  const found = around(tr.selection)
+  const { paragraph } = tr.doc.type.schema.nodes
+  if (!found || !paragraph) return false
+
+  const { node, pos } = found
+  const [title, body] = node.children as [PMNode, PMNode]
+  const lines = [paragraph.create(null, title.content), ...body.children]
+  const place = tr.doc.resolve(pos)
+  if (!place.parent.canReplaceWith(place.index(), place.index() + 1, paragraph)) return false
+  if (dispatch) {
+    tr.replaceWith(pos, pos + node.nodeSize, lines)
+    tr.setSelection(Selection.near(tr.doc.resolve(pos + 1)))
+  }
+  return true
+}
+
+function section(view: EditorView, attributes: Record<string, unknown>) {
+  const make = (tag: string, type: string) => {
+    const element = view.dom.ownerDocument.createElement(tag)
+    element.dataset.type = type
+    return element
+  }
+  const dom = make('div', 'details')
+  const button = make('button', 'detailsButton') as HTMLButtonElement
+  const contentDOM = make('div', 'detailsContainer')
+  for (const [name, value] of Object.entries(attributes))
+    if (value != null) dom.setAttribute(name, String(value))
+  button.type = 'button'
+  button.setAttribute('aria-label', blockLabels.toggle)
+  dom.append(button, contentDOM)
+  return {
+    dom,
+    button,
+    contentDOM,
+    show(open: boolean) {
+      dom.toggleAttribute('open', open)
+      button.setAttribute('aria-expanded', String(open))
+    },
   }
 }
-const enclosing = findParentNode((n) => n.type.name === 'details')
-function fold(wrap: boolean): Command {
-  return ({ tr, state, dispatch }) => {
-    const { details, detailsContent, detailsSummary, paragraph } = state.schema.nodes
-    if (!details || !detailsContent || !detailsSummary || !paragraph) return false
-    const { $from, $to } = tr.selection
-    if (wrap) {
-      const range = $from.blockRange($to)
-      if (!range || !range.parent.canReplaceWith(range.startIndex, range.endIndex, details))
-        return false
-      const slice = tr.doc.slice(range.start, range.end).content
-      if (!detailsContent.validContent(slice)) return false
-      if (dispatch) {
-        const node = details.createChecked({ open: true }, [
-          detailsSummary.create(),
-          detailsContent.createChecked(null, slice),
-        ])
-        tr.replaceWith(range.start, range.end, node).setSelection(
-          Selection.near(tr.doc.resolve(range.start + 2)),
-        )
-      }
-    } else {
-      const current = enclosing(tr.selection)
-      if (!current) return false
-      const { node, pos } = current
-      const title = paragraph.create(null, node.child(0).content)
-      const content = Fragment.from(title).append(node.child(1).content)
-      const at = tr.doc.resolve(pos)
-      if (!at.parent.canReplace(at.index(), at.index() + 1, content)) return false
-      if (dispatch)
-        tr.replaceWith(pos, pos + node.nodeSize, content).setSelection(
-          Selection.near(tr.doc.resolve(pos + 1)),
-        )
-    }
-    return true
-  }
-}
+
 export const Details = Node.create<HtmlOptions>({
   name: 'details',
   group: 'block',
   content: 'detailsSummary detailsContent',
-  isolating: true,
   defining: true,
-  extendNodeSchema: (ext) => (ext.name === 'details' ? { allowGapCursor: false } : {}),
+  isolating: true,
+
+  extendNodeSchema: ({ name }) => (name === 'details' ? { allowGapCursor: false } : {}),
   addOptions: () => ({ HTMLAttributes: {} }),
   addAttributes: () => ({
     open: {
       default: false,
-      parseHTML: (el) => el.hasAttribute('open'),
-      renderHTML: (attrs) => (attrs.open ? { open: '' } : {}),
+      parseHTML: (element) => element.hasAttribute('open'),
+      renderHTML: ({ open }) => (open ? { open: '' } : {}),
     },
   }),
   parseHTML: () => [{ tag: 'details' }],
   renderHTML({ HTMLAttributes }) {
     return ['details', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes), 0]
   },
+
+  addNodeView() {
+    return ({ node, view, getPos, editor, HTMLAttributes }) => {
+      const drawn = section(view, mergeAttributes(this.options.HTMLAttributes, HTMLAttributes))
+      const { dom, button, contentDOM, show } = drawn
+      let shown = node
+      show(node.attrs.open)
+      button.onclick = () => {
+        const open = !dom.hasAttribute('open')
+        const pos = getPos()
+        if (!editor.isEditable) show(open)
+        else if (pos !== undefined) view.dispatch(view.state.tr.setNodeAttribute(pos, 'open', open))
+      }
+      return {
+        dom,
+        contentDOM,
+        stopEvent: ({ target }) => target === button,
+        ignoreMutation: ({ type, target }) => type !== 'selection' && !contentDOM.contains(target),
+        update(next) {
+          if (next.type !== shown.type) return false
+          if (editor.isEditable || next.attrs.open !== shown.attrs.open) show(next.attrs.open)
+          shown = next
+          return true
+        },
+      }
+    }
+  },
+
   addCommands() {
     return {
-      setDetails: () => fold(true),
-      unsetDetails: () => fold(false),
-      toggleDetails: () => (props) => fold(!enclosing(props.tr.selection))(props),
+      setDetails: () => fold,
+      unsetDetails: () => unfold,
+      toggleDetails: () => (props) => (around(props.tr.selection) ? unfold : fold)(props),
     }
   },
   addInputRules() {
     return [
       new InputRule({
         find: /^:::details\s$/,
-        handler: ({ chain, range }) => {
-          chain().deleteRange(range).setDetails().run()
-        },
+        handler: ({ chain, range }) => void chain().deleteRange(range).setDetails().run(),
       }),
     ]
   },
   addKeyboardShortcuts() {
     return { 'Mod-Alt-d': () => this.editor.commands.toggleDetails() }
   },
-  addNodeView() {
-    return ({ node, view, getPos, editor, HTMLAttributes }) => {
-      const doc = view.dom.ownerDocument
-      const dom = doc.createElement('div')
-      const contentDOM = doc.createElement('div')
-      const button = doc.createElement('button')
-      for (const [k, v] of Object.entries(
-        mergeAttributes(this.options.HTMLAttributes, HTMLAttributes),
-      ))
-        if (v != null) dom.setAttribute(k, String(v))
-      dom.dataset.type = this.name
-      contentDOM.dataset.type = 'detailsContainer'
-      button.dataset.type = 'detailsButton'
-      button.type = 'button'
-      button.setAttribute('aria-label', 'Toggle details')
-      dom.append(button, contentDOM)
-      function show(value: boolean) {
-        dom.toggleAttribute('open', value)
-        button.setAttribute('aria-expanded', String(value))
-      }
-      show(!!node.attrs.open)
-      button.onclick = () => {
-        const next = !dom.hasAttribute('open')
-        if (!editor.isEditable) {
-          show(next)
-          return
-        }
-        const pos = getPos()
-        if (pos != null) view.dispatch(view.state.tr.setNodeAttribute(pos, 'open', next))
-      }
-      return {
-        dom,
-        contentDOM,
-        stopEvent: (event) => event.target === button,
-        ignoreMutation: (m) => m.type !== 'selection' && !contentDOM.contains(m.target),
-        update: (next) => {
-          if (next.type !== node.type) return false
-          if (editor.isEditable || next.attrs.open !== node.attrs.open) show(!!next.attrs.open)
-          node = next
-          return true
-        },
-        destroy: () => {
-          button.onclick = null
-        },
-      }
-    }
-  },
 })
+
 export const DetailsSummary = Node.create<HtmlOptions>({
   name: 'detailsSummary',
   content: 'inline*',
@@ -145,76 +145,52 @@ export const DetailsSummary = Node.create<HtmlOptions>({
   addOptions: () => ({ HTMLAttributes: {} }),
   parseHTML: () => [{ tag: 'summary' }],
   renderHTML({ HTMLAttributes }) {
-    return [
-      'summary',
-      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, { 'data-type': this.name }),
-      0,
-    ]
+    const own = { 'data-type': this.name }
+    return ['summary', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, own), 0]
   },
+
   addKeyboardShortcuts() {
     return {
       Backspace: () => {
         const { $from, empty } = this.editor.state.selection
-        return (
-          empty &&
-          $from.parent.type === this.type &&
-          !$from.parentOffset &&
-          this.editor.commands.unsetDetails()
-        )
+        const atStart = empty && $from.parent.type === this.type && $from.parentOffset === 0
+        return atStart && this.editor.commands.unsetDetails()
       },
-      Enter: () =>
-        this.editor.commands.command(({ tr, state }) => {
-          const { $from } = tr.selection
-          if ($from.parent.type !== this.type || $from.depth < 2) return false
-          const pos = $from.node(-1).attrs.open ? $from.after() + 1 : $from.after(-1)
-          const p = state.schema.nodes.paragraph?.createAndFill()
-          const at = tr.doc.resolve(pos)
-          if (!p || !at.parent.canReplaceWith(at.index(), at.index(), p.type)) return false
-          tr.insert(pos, p)
-            .setSelection(Selection.near(tr.doc.resolve(pos + 1)))
-            .scrollIntoView()
+
+      Enter: () => {
+        const { $from } = this.editor.state.selection
+        if ($from.parent.type !== this.type) return false
+        const line = this.editor.schema.nodes.paragraph?.createAndFill() ?? null
+        const depth = $from.depth - 1
+        if (!$from.node(depth).attrs.open) return continueBelow(this.editor, depth, line, false)
+        return this.editor.commands.command(({ tr }) => {
+          if (!line) return false
+          const first = $from.after() + 1
+          tr.insert(first, line)
+          tr.setSelection(Selection.near(tr.doc.resolve(first + 1))).scrollIntoView()
           return true
-        }),
+        })
+      },
     }
   },
 })
-export const DetailsContent = Node.create<HtmlOptions>({
-  name: 'detailsContent',
+
+export const DetailsContent = frame('detailsContent', {
   content: 'block*',
   defining: true,
   selectable: false,
-  addOptions: () => ({ HTMLAttributes: {} }),
-  parseHTML: () => [{ tag: 'div[data-type="detailsContent"]' }],
-  renderHTML({ HTMLAttributes }) {
-    return [
-      'div',
-      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, { 'data-type': this.name }),
-      0,
-    ]
-  },
+}).extend({
   addKeyboardShortcuts() {
     return {
-      Enter: () =>
-        this.editor.commands.command(({ tr }) => {
-          const { $from, empty } = tr.selection
-          if (
-            !empty ||
-            $from.depth < 3 ||
-            $from.node(-1).type !== this.type ||
-            $from.parent.type.name !== 'paragraph' ||
-            $from.parent.content.size ||
-            $from.indexAfter(-1) !== $from.node(-1).childCount
-          )
-            return false
-          const index = $from.indexAfter(-3)
-          if (!$from.node(-3).canReplaceWith(index, index, $from.parent.type)) return false
-          const after = $from.after(-2)
-          tr.insert(after, $from.parent)
-            .setSelection(Selection.near(tr.doc.resolve(after + 1)))
-            .delete($from.before(), $from.after())
-            .scrollIntoView()
-          return true
-        }),
+      Enter: () => {
+        const { $from, empty } = this.editor.state.selection
+        const line = $from.parent
+        const body = $from.depth - 1
+        if (!empty || body < 2 || $from.node(body).type !== this.type) return false
+        if (line.type.name !== 'paragraph' || line.content.size) return false
+        if ($from.indexAfter(body) !== $from.node(body).childCount) return false
+        return continueBelow(this.editor, body - 1, line)
+      },
     }
   },
 })

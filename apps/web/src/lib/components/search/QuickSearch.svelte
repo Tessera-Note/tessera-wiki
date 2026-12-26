@@ -157,7 +157,9 @@
           </li>
         {:else}
           {#if asked && !busy}
-            <li class="px-3 py-2 text-sm text-text-muted">{t('No pages match your search.')}</li>
+            <li class="px-3 py-2 text-sm text-text-muted">
+              {t('Nothing was found among the pages.')}
+            </li>
           {/if}
         {/each}
       </ul>

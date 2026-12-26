@@ -78,6 +78,7 @@
   <div class="mb-2">
     <CommentEditor
       bind:this={field}
+      focused
       {spaceId}
       {userId}
       fail={(error) => (failure = errorText(error, t))}

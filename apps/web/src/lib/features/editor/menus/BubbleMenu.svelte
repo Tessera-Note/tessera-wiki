@@ -17,6 +17,7 @@
     IconTypography,
     IconUnderline
   } from '@tabler/icons-svelte';
+  import { computePinTop } from '@tessera/editor-ext';
   import type { Editor } from '@tiptap/core';
   import { locale } from '$lib/stores/i18n.svelte';
   import { HIGHLIGHT_COLORS, TEXT_COLORS } from '../colors';
@@ -41,7 +42,7 @@
   }
 
   const HEIGHT = 44;
-  const flipped = $derived(at.top > HEIGHT + 8);
+  const flipped = $derived(at.top - computePinTop() > HEIGHT + 8);
 </script>
 
 {#snippet action(Icon: typeof IconBold, label: string, run: () => void, on: boolean = false)}

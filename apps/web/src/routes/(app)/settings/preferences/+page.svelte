@@ -65,7 +65,7 @@
     <label class="mb-4 block">
       <span class="mb-1 block text-sm font-medium text-text">{t('Theme')}</span>
       <span class="mb-1 block text-xs text-text-muted">
-        {t('Choose your preferred color scheme.')}
+        {t('Light, dark or the way your system is set.')}
       </span>
       <div class="w-56">
         <Select
@@ -80,13 +80,13 @@
     <Toggle
       checked={preferences.fullPageWidth === true}
       label={t('Full page width')}
-      hint={t('Choose your preferred page width.')}
+      hint={t('How much of the screen the text of a page takes.')}
       onchange={(checked) => save({ fullPageWidth: checked })}
     />
     <Toggle
       checked={preferences.editorToolbar !== false}
       label={t('Fixed editor toolbar')}
-      hint={t('Show a formatting toolbar above the editor with quick access to common actions.')}
+      hint={t('Keep a bar with formatting buttons above the text.')}
       onchange={(checked) => save({ editorToolbar: checked })}
     />
     <label class="block">

@@ -71,7 +71,7 @@
           </Button>
           <Confirm
             label={t('Delete permanently')}
-            question={t('This action cannot be undone.')}
+            question={t('There is no way to undo this.')}
             disabled={busy === page.id}
             onconfirm={() => purge(page.id)}
           />

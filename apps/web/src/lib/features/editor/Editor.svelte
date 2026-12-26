@@ -92,6 +92,8 @@
 
   let ready = $state<TiptapEditor | null>(null);
   let synced = $state(false);
+  let sheet: HTMLDivElement;
+  let held = $state(0);
   let ticks = $state(0);
 
   function readActive(
@@ -304,6 +306,7 @@
             }
           }
           synced = true;
+          held = 0;
         };
 
         local.on('synced', () => {
@@ -330,6 +333,7 @@
 
     return () => {
       cancelled = true;
+      held = sheet?.offsetHeight ?? 0;
       editor?.view.dom.removeEventListener('keydown', keydown, true);
       editor?.destroy();
       provider?.destroy();
@@ -434,11 +438,13 @@
   </button>
 {/snippet}
 
-<div data-component="EditorFrame">
-  {#if ready && editable && synced && toolbar}
+<div class="relative" data-component="EditorFrame">
+  {#if editable && toolbar}
     <div
       data-component="EditorToolbar"
       class="mb-3 flex flex-wrap items-center gap-0.5 border-b border-border pb-2"
+      class:opacity-50={!synced && status === 'offline'}
+      inert={!ready || !synced}
     >
       {@render action(IconArrowBackUp, t('Undo'), null, () => ready?.chain().focus().undo().run())}
       {@render action(IconArrowForwardUp, t('Redo'), null, () =>
@@ -544,10 +550,10 @@
         {t('The page is shown as text and cannot be edited. Its content is unchanged.')}
       </p>
     </div>
+  {:else if status === 'offline'}
+    <p class="mb-2 text-sm text-text-muted">{t('No connection to the editor. Trying again...')}</p>
   {:else if status !== 'ready'}
-    <p class="mb-2 text-sm text-text-muted">
-      {status === 'offline' ? t('Real-time editor connection lost. Retrying...') : t('Loading...')}
-    </p>
+    <p class="absolute -top-5 end-0 text-xs text-text-muted">{t('Loading...')}</p>
   {/if}
 
   {#if unreadable}
@@ -575,10 +581,12 @@
     {/if}
   {/if}
 
-  {#if !synced && !unreadable}
-    <DocumentView {content} />
-  {/if}
-  <div bind:this={host} hidden={!synced}></div>
+  <div bind:this={sheet} style:min-height={held ? `${held}px` : null}>
+    {#if !synced && !unreadable}
+      <DocumentView {content} onready={() => (held = 0)} />
+    {/if}
+    <div bind:this={host} hidden={!synced}></div>
+  </div>
 
   {#if ready && editable && empty}
     <EmptyStart {pageId} onfailure={(message) => (failure = message)} />

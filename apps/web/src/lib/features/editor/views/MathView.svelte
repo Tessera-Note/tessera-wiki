@@ -97,6 +97,18 @@
     if (event.key === 'ArrowRight' && caret === box.value.length) leave();
   }
 
+  function press(event: MouseEvent) {
+    if (editing && onFormula(event)) event.preventDefault();
+  }
+
+  function click(event: MouseEvent) {
+    if (editing && onFormula(event)) field?.focus();
+  }
+
+  function onFormula(event: MouseEvent): boolean {
+    return event.target instanceof Element && !event.target.closest('[role="dialog"]');
+  }
+
   const empty = $derived(editing ? draft.trim().length === 0 : text.trim().length === 0);
 </script>
 
@@ -109,6 +121,9 @@
   class:tessera-math-empty={empty}
   class:tessera-math-error={failure !== null}
   class:tessera-math-selected={selected}
+  role="presentation"
+  onmousedown={press}
+  onclick={click}
 >
   <span bind:this={preview} hidden={!editing}></span>
   <span bind:this={shown} hidden={editing}></span>

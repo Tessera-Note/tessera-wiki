@@ -42,13 +42,14 @@ function apply(table: HTMLTableElement, state: Sort | undefined, words: TableSor
     for (const row of rows) row.style.removeProperty('translate')
     return
   }
-  const entries = rows.map((row) => ({
-    row,
-    text: row.cells[state.index]?.textContent?.trim() ?? '',
-    height: row.offsetHeight,
-    top: row.offsetTop,
-  }))
-  let y = entries[0]?.top ?? 0
+  let y = 0
+  const entries = rows.map((row) => {
+    const { height } = row.getBoundingClientRect()
+    const top = y
+    y += height
+    return { row, text: row.cells[state.index]?.textContent?.trim() ?? '', height, top }
+  })
+  y = 0
   entries.sort((a, b) => {
     if (!a.text || !b.text) return Number(!a.text) - Number(!b.text)
     return compare.compare(a.text, b.text) * (state.direction === 'asc' ? 1 : -1)

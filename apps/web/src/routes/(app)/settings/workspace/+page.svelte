@@ -212,7 +212,7 @@
       checked={data.settings.enforceMfa}
       label={t('Enforce two-factor authentication')}
       hint={t(
-        'Once enforced, all members must enable two-factor authentication to access the workspace.'
+        'Everyone who signs in with an email and a password will have to set up a second step first.'
       )}
       disabled={busy === 'enforceMfa'}
       onchange={(checked) => save('enforceMfa', { enforceMfa: checked })}
@@ -221,7 +221,7 @@
     <Toggle
       checked={data.settings.enforceSso}
       label={t('Enforce SSO')}
-      hint={t('Once enforced, members will not be able to login with email and password.')}
+      hint={t('Nobody will be able to sign in with an email and a password, owners included.')}
       disabled={busy === 'enforceSso'}
       onchange={(checked) => save('enforceSso', { enforceSso: checked })}
     />
@@ -247,9 +247,9 @@
 
     <Toggle
       checked={data.settings.restrictApiToAdmins}
-      label={t('Restrict API key creation to admins')}
+      label={t('API keys only from admins')}
       hint={t(
-        'Only admins and owners can create new API keys. Existing member keys will continue to work.'
+        'New API keys are made only by admins and owners. The keys members already have keep working.'
       )}
       disabled={busy === 'restrictApiToAdmins'}
       onchange={(checked) => save('restrictApiToAdmins', { restrictApiToAdmins: checked })}
@@ -304,7 +304,7 @@
     <Panel title={t('Trash retention')}>
       <Field
         label={t('Days')}
-        hint={t('Pages in trash will be permanently deleted after {{count}} days.', {
+        hint={t('The trash keeps a page for {{count}} days, then the page is gone for good.', {
           count: trashRetentionShown(retention)
         })}
       >

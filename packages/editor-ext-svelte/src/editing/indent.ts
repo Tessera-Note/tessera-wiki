@@ -1,102 +1,89 @@
 import { Extension, type Command } from '@tiptap/core'
-import { Plugin } from '@tiptap/pm/state'
 import type { Node as PMNode } from '@tiptap/pm/model'
-export interface IndentOptions {
-  min: number
-  max: number
-  types: string[]
+import { Plugin } from '@tiptap/pm/state'
+
+const DEEPEST = 8
+const indented = (node: PMNode) => ['paragraph', 'heading'].includes(node.type.name)
+const CLOSED = ['listItem', 'taskItem', 'tableCell', 'tableHeader', 'codeBlock']
+const closed = (node: PMNode) => CLOSED.includes(node.type.name)
+
+function level(value: unknown) {
+  const steps = Math.trunc(Number(value))
+  return steps > 0 ? Math.min(steps, DEEPEST) : 0
 }
-declare module '@tiptap/core' {
-  interface Commands<ReturnType> {
-    indent: { indent: () => ReturnType; outdent: () => ReturnType }
-  }
-}
-const skip = new Set(['listItem', 'taskItem', 'tableCell', 'tableHeader', 'codeBlock'])
-function level(n: number, { min, max }: IndentOptions) {
-  return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.trunc(n))) : min
-}
-function shift(by: number, opts: IndentOptions): Command {
-  return ({ tr, dispatch }) => {
+
+const shift =
+  (by: 1 | -1): Command =>
+  ({ tr, dispatch }) => {
     const { from, to } = tr.selection
-    let changed = false
+    let moved = false
     tr.doc.nodesBetween(from, to, (node, pos) => {
-      if (skip.has(node.type.name)) return false
-      if (!opts.types.includes(node.type.name)) return true
-      const next = level(Number(node.attrs.indent) + by, opts)
+      if (closed(node)) return false
+      if (!indented(node)) return true
+      const next = level(node.attrs.indent + by)
       if (next !== node.attrs.indent) {
-        changed = true
         if (dispatch) tr.setNodeAttribute(pos, 'indent', next)
+        moved = true
       }
       return false
     })
-    return changed
+    return moved
   }
-}
-export const Indent = Extension.create<IndentOptions>({
+
+export const Indent = Extension.create({
   name: 'indent',
   priority: 1000,
-  addOptions: () => ({ types: ['paragraph', 'heading'], min: 0, max: 8 }),
-  addGlobalAttributes() {
-    const opts = this.options
-    return [
-      {
-        types: opts.types,
-        attributes: {
-          indent: {
-            default: opts.min,
-            keepOnSplit: true,
-            parseHTML: (el) => level(Number(el.dataset.indent), opts),
-            renderHTML: (attrs) =>
-              level(attrs.indent, opts) > opts.min
-                ? { 'data-indent': level(attrs.indent, opts) }
-                : {},
-          },
+
+  addGlobalAttributes: () => [
+    {
+      types: ['paragraph', 'heading'],
+      attributes: {
+        indent: {
+          default: 0,
+          keepOnSplit: true,
+          parseHTML: ({ dataset }) => level(dataset.indent),
+          renderHTML: ({ indent }) => (level(indent) ? { 'data-indent': level(indent) } : {}),
         },
       },
-    ]
-  },
-  addCommands() {
-    return { indent: () => shift(1, this.options), outdent: () => shift(-1, this.options) }
-  },
+    },
+  ],
+
+  addCommands: () => ({ indent: () => shift(1), outdent: () => shift(-1) }),
+
   addKeyboardShortcuts() {
-    const allowed = () => !this.editor.isActive('column') && !this.editor.isActive('table')
+    const { editor } = this
+    const free = () => !editor.isActive('table') && !editor.isActive('column')
     return {
-      Tab: () => allowed() && this.editor.commands.indent(),
-      'Shift-Tab': () => allowed() && this.editor.commands.outdent(),
+      Tab: () => free() && editor.commands.indent(),
+      'Shift-Tab': () => free() && editor.commands.outdent(),
       Backspace: () => {
-        const { $from, empty } = this.editor.state.selection
-        return (
-          empty &&
-          !$from.parentOffset &&
-          $from.parent.attrs.indent > this.options.min &&
-          this.editor.commands.outdent()
-        )
+        const { $from, empty } = editor.state.selection
+        const atStart = empty && $from.parentOffset === 0 && $from.parent.attrs.indent > 0
+        return atStart && editor.commands.outdent()
       },
     }
   },
+
   addProseMirrorPlugins() {
-    const { types, min } = this.options
-    const clean = [new WeakSet<PMNode>(), new WeakSet<PMNode>()] as const
+    const clean = { open: new WeakSet<PMNode>(), closed: new WeakSet<PMNode>() }
     return [
       new Plugin({
-        appendTransaction: (changes, _, state) => {
-          if (!changes.some((t) => t.docChanged)) return null
-          const tr = state.tr
-          function visit(n: PMNode, start: number, blocked: boolean) {
-            const cache = clean[blocked ? 1 : 0]
-            if (cache.has(n)) return
-            const before = tr.steps.length
-            n.forEach((child, offset) => {
-              if (child.isInline) return
-              const pos = start + offset
-              const locked = blocked || skip.has(child.type.name)
-              if (locked && types.includes(child.type.name) && child.attrs.indent !== min)
-                tr.setNodeAttribute(pos, 'indent', min)
-              if (!child.isTextblock) visit(child, pos + 1, locked)
+        appendTransaction(transactions, _, state) {
+          if (!transactions.some(({ docChanged }) => docChanged)) return null
+          const { tr } = state
+          const walk = (parent: PMNode, start: number, inClosed: boolean) => {
+            const seen = inClosed ? clean.closed : clean.open
+            if (seen.has(parent) || parent.isTextblock) return
+            const { length } = tr.steps
+            parent.forEach((node, offset) => {
+              const within = inClosed || closed(node)
+              if (within && indented(node) && node.attrs.indent)
+                tr.setNodeAttribute(start + offset, 'indent', 0)
+              walk(node, start + offset + 1, within)
             })
-            if (before === tr.steps.length) cache.add(n)
+            if (tr.steps.length === length) seen.add(parent)
           }
-          visit(state.doc, 0, false)
+          walk(state.doc, 0, false)
           return tr.docChanged ? tr.setMeta('addToHistory', false) : null
         },
       }),

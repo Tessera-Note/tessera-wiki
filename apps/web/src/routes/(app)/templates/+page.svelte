@@ -198,7 +198,7 @@
         <span class="mb-1 block text-sm text-text-muted">{t('Scope')}</span>
         <Select bind:value={newScope} options={scopeOptions} label={t('Scope')} />
         <span class="mt-1 block text-xs text-text-muted">
-          {t('Choose which space this template belongs to')}
+          {t('Where this template is kept')}
         </span>
       </label>
 
@@ -268,7 +268,7 @@
               </a>
               <Confirm
                 label={t('Delete')}
-                question={t('Are you sure you want to delete this template?')}
+                question={t('Delete this template?')}
                 disabled={busy === template.id}
                 onconfirm={() => act(template.id, () => deleteTemplate(template.id))}
               />

@@ -20,7 +20,7 @@
   <p class="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">
     {t('Tessera AI')}
   </p>
-  <h1 class="mb-8 text-2xl font-semibold">{t('What can I help you with?')}</h1>
+  <h1 class="mb-8 text-2xl font-semibold">{t('What do you want to know?')}</h1>
 
   <div class="w-full max-w-[600px] text-start">
     <h2 class="mb-2 text-xs font-medium uppercase tracking-wide text-text-muted">

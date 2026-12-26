@@ -48,13 +48,13 @@ export const NOTIFICATION_SWITCHES = [
     field: 'notificationPageUserMention',
     key: 'page.userMention',
     label: 'Page mentions',
-    hint: 'Get notified when someone mentions you on a page.'
+    hint: 'Get notified when a page mentions you.'
   },
   {
     field: 'notificationCommentUserMention',
     key: 'comment.userMention',
     label: 'Comment mentions',
-    hint: 'Get notified when someone mentions you in a comment.'
+    hint: 'Get notified when a comment mentions you.'
   },
   {
     field: 'notificationCommentCreated',

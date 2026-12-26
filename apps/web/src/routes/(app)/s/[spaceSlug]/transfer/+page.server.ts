@@ -10,11 +10,8 @@ export const load: PageServerLoad = async ({ params, fetch, request }) => {
 
   try {
     const space = await getSpace(params.spaceSlug, fetch, headers);
-    const tasks = await listImportTasks(undefined, fetch, headers).catch(() => ({
-      items: [],
-      meta: { limit: 0, hasNextPage: false, nextCursor: null }
-    }));
-    return { space, tasks: tasks.items };
+    const tasks = await listImportTasks(fetch, headers).catch(() => []);
+    return { space, tasks };
   } catch (failure) {
     if (failure instanceof ApiError) {
       error(failure.status, { message: failure.message, code: failure.code });

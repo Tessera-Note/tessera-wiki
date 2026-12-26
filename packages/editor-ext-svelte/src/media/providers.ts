@@ -1,152 +1,105 @@
 import { sanitizeUrl } from '../core/url.js'
 
-export interface IEmbedProvider {
-  id: string
-  name: string
-  regex: RegExp
-  getEmbedUrl: (match: RegExpMatchArray, url?: string) => string
-}
-export interface IEmbedResult {
-  embedUrl: string
-  provider: string
-}
-type Resolve = (url: URL) => string | null
-const identifier = (value?: string | null) => (value && /^[\w-]+$/.test(value) ? value : null)
+type Window = (url: URL, path: string[]) => string | null | undefined | false
 
-function service(id: string, name: string, regex: RegExp, resolve: Resolve): IEmbedProvider {
-  return {
-    id,
-    name,
-    regex,
-    getEmbedUrl: (match, url) => {
-      const input = url ?? match.input ?? match[0]
-      const remote = absolute(input)
-      if (!remote || !regex.test(remote.href)) return ''
-      return resolve(remote) ?? ''
-    },
-  }
-}
-function absolute(input: string): URL | null {
-  const s = input.trim()
-  if (!s || /^[/?#](?!\/)/.test(s) || s.includes('\\')) return null
-  try {
-    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(s) ? s : 'https://' + s.replace(/^\/\//, ''))
-    if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.port) return null
-    return url
-  } catch {
-    return null
-  }
-}
-function google(id: string, name: string, path: string): IEmbedProvider {
-  return service(
-    id,
-    name,
-    new RegExp('^https?://docs\\.google\\.com/' + path + '/(?:u/\\d+/)?d/', 'i'),
-    (url) => {
-      const parsed = /\/d\/(e\/)?([\w-]+)(?:\/|$)/.exec(url.pathname)
-      if (!parsed) return null
-      const [, published, key] = parsed
-      const root = 'https://docs.google.com/' + path + '/d/'
-      if (id === 'gforms') {
-        if (url.pathname.endsWith('/viewform')) return url.href
-        return root + 'e/' + key + '/viewform?embedded=true'
-      }
-      if (published) return url.href
-      const gid = new URLSearchParams(url.hash.slice(1)).get('gid') ?? url.searchParams.get('gid')
-      const suffix = id === 'gsheets' && gid && /^\d+$/.test(gid) ? '#gid=' + gid : ''
-      return root + key + (id === 'gslides' ? '/embed' : '/preview') + suffix
-    },
-  )
+const word = (text?: string | null) => (text && /^[\w-]+$/.test(text) ? text : null)
+
+const loom: Window = (url, [kind, id]) =>
+  word(id) && (kind === 'embed' ? url.href : kind === 'share' && `https://loom.com/embed/${id}`)
+
+const airtable: Window = ({ href, pathname, search, hash }, [first]) =>
+  first === 'embed' ? href : first && `https://airtable.com/embed${pathname}${search}${hash}`
+
+const figma: Window = ({ href }, [kind = '']) => {
+  if (kind === 'embed') return href
+  if (!['file', 'proto', 'design', 'deck', 'board', 'slides'].includes(kind)) return
+  return `https://www.figma.com/embed?${new URLSearchParams({ url: href, embed_host: 'tessera' })}`
 }
 
-export const embedProviders: IEmbedProvider[] = [
-  service('loom', 'Loom', /^https?:\/\/(?:www\.)?loom\.com\/(?:share|embed)\//i, (u) => {
-    const key = identifier(u.pathname.split('/')[2])
-    return key
-      ? u.pathname.startsWith('/embed/')
-        ? u.href
-        : 'https://loom.com/embed/' + key
-      : null
-  }),
-  service('airtable', 'Airtable', /^https?:\/\/(?:www\.)?airtable\.com\/[\w-]+/i, (u) =>
-    u.pathname.startsWith('/embed/')
-      ? u.href
-      : 'https://airtable.com/embed' + u.pathname + u.search + u.hash,
-  ),
-  service(
-    'figma',
-    'Figma',
-    /^https?:\/\/(?:[\w-]+\.)*figma\.com\/(?:file|proto|design|deck|board|slides|embed)\b/i,
-    (u) =>
-      u.pathname === '/embed'
-        ? u.href
-        : 'https://www.figma.com/embed?' +
-          new URLSearchParams({ url: u.href, embed_host: 'tessera' }),
-  ),
-  service('typeform', 'Typeform', /^https?:\/\/(?:[\w-]+\.)*typeform\.com\/to\/.+/i, (u) => u.href),
-  service('miro', 'Miro', /^https?:\/\/(?:www\.)?miro\.com\/app\/(?:board|live-embed)\//i, (u) => {
-    const board = u.pathname.split('/')[3]
-    if (!board || !/^[\w-]+=*$/.test(board)) return null
-    return u.pathname.includes('/live-embed/')
-      ? u.href
-      : 'https://miro.com/app/live-embed/' +
-          board +
-          '?embedMode=view_only_without_ui&autoplay=true&embedSource=tessera'
-  }),
-  service(
-    'youtube',
-    'YouTube',
-    /^https?:\/\/(?:(?:www|music|m)\.)?(?:youtube(?:-nocookie)?\.com|youtu\.be)\//i,
-    (u) => {
-      const [, kind, key] = u.pathname.split('/')
-      const id = identifier(
-        u.hostname.endsWith('youtu.be')
-          ? kind
-          : kind === 'watch'
-            ? u.searchParams.get('v')
-            : ['embed', 'v', 'shorts', 'live'].includes(kind ?? '')
-              ? key
-              : null,
-      )
-      if (!id) return null
-      return kind === 'embed' ? u.href : 'https://www.youtube-nocookie.com/embed/' + id
-    },
-  ),
-  service('vimeo', 'Vimeo', /^https?:\/\/(?:(?:player|www)\.)?vimeo\.com\//i, (u) => {
-    const key = u.pathname.split('/').findLast((n) => /^\d+$/.test(n))
-    return key ? 'https://player.vimeo.com/video/' + key : null
-  }),
-  service('framer', 'Framer', /^https?:\/\/(?:www\.)?framer\.com\/embed\/[\w-]+/i, (u) => u.href),
-  service('gdrive', 'Google Drive', /^https?:\/\/drive\.google\.com\//i, (u) => {
-    const folder =
-      /\/folders\/([\w-]+)/.exec(u.pathname)?.[1] ??
-      (u.pathname === '/embeddedfolderview' ? identifier(u.searchParams.get('id')) : null)
-    if (folder) return 'https://drive.google.com/embeddedfolderview?id=' + folder
-    const id =
-      /\/file\/d\/([\w-]+)/.exec(u.pathname)?.[1] ??
-      (u.pathname === '/open' ? identifier(u.searchParams.get('id')) : null)
-    return id ? 'https://drive.google.com/file/d/' + id + '/preview' : null
-  }),
-  google('gsheets', 'Google Sheets', 'spreadsheets'),
-  google('gdocs', 'Google Docs', 'document'),
-  google('gslides', 'Google Slides', 'presentation'),
-  google('gforms', 'Google Forms', 'forms'),
-  service('iframe', 'Iframe', /^https?:\/\//i, (u) => u.href),
+const typeform: Window = ({ href }, [kind, form]) => kind === 'to' && form && href
+
+const miro: Window = ({ href }, [app, kind, board]) => {
+  if (app !== 'app' || !/^[\w-]+=*$/.test(board ?? '')) return
+  if (kind === 'live-embed') return href
+  const look = 'embedMode=view_only_without_ui&autoplay=true&embedSource=tessera'
+  return kind === 'board' && `https://miro.com/app/live-embed/${board}?${look}`
+}
+
+const video = (id?: string | null) =>
+  word(id) && `https://www.youtube-nocookie.com/embed/${word(id)}`
+const youtube: Window = ({ href, searchParams }, [kind = '', id]) => {
+  if (kind === 'embed') return word(id) && href
+  if (kind === 'watch') return video(searchParams.get('v'))
+  return ['v', 'shorts', 'live'].includes(kind) && video(id)
+}
+
+const vimeo: Window = (_, path) => {
+  const id = path.findLast((part) => /^\d+$/.test(part))
+  return id && `https://player.vimeo.com/video/${id}`
+}
+
+const framer: Window = ({ href }, [kind, id]) => kind === 'embed' && id && href
+
+const drive: Window = ({ pathname, searchParams }, [first]) => {
+  const asked = word(searchParams.get('id'))
+  const folder =
+    /\/folders\/([\w-]+)/.exec(pathname)?.[1] ?? (first === 'embeddedfolderview' && asked)
+  if (folder) return `https://drive.google.com/embeddedfolderview?id=${folder}`
+  const file = /\/file\/d\/([\w-]+)/.exec(pathname)?.[1] ?? (first === 'open' && asked)
+  return file && `https://drive.google.com/file/d/${file}/preview`
+}
+
+const google =
+  (kind: string): Window =>
+  ({ href, pathname, searchParams, hash }) => {
+    const found = /^\/(\w+)\/(?:u\/\d+\/)?d\/(e\/)?([\w-]+)(?:\/|$)/.exec(pathname)
+    if (found?.[1] !== kind) return
+    const [, , published, id] = found
+    const root = `https://docs.google.com/${kind}/d/`
+    if (kind === 'forms')
+      return pathname.endsWith('/viewform') ? href : `${root}e/${id}/viewform?embedded=true`
+    if (published) return href
+    if (kind === 'presentation') return `${root}${id}/embed`
+    const sheet = new URLSearchParams(hash.slice(1)).get('gid') ?? searchParams.get('gid') ?? ''
+    const place = kind === 'spreadsheets' && /^\d+$/.test(sheet) ? `#gid=${sheet}` : ''
+    return `${root}${id}/preview${place}`
+  }
+
+const SERVICES: [name: string, host: RegExp, window: Window][] = [
+  ['loom', /^loom\.com$/, loom],
+  ['airtable', /^airtable\.com$/, airtable],
+  ['figma', /(^|\.)figma\.com$/, figma],
+  ['typeform', /(^|\.)typeform\.com$/, typeform],
+  ['miro', /^miro\.com$/, miro],
+  ['youtube', /^(m\.|music\.)?youtube(-nocookie)?\.com$/, youtube],
+  ['youtube', /^youtu\.be$/, (_, [id]) => video(id)],
+  ['vimeo', /^(player\.)?vimeo\.com$/, vimeo],
+  ['framer', /^framer\.com$/, framer],
+  ['google drive', /^drive\.google\.com$/, drive],
+  ['google sheets', /^docs\.google\.com$/, google('spreadsheets')],
+  ['google docs', /^docs\.google\.com$/, google('document')],
+  ['google slides', /^docs\.google\.com$/, google('presentation')],
+  ['google forms', /^docs\.google\.com$/, google('forms')],
 ]
-export function getEmbedProviderById(id: string, providers = embedProviders) {
-  const lookup = id.toLowerCase()
-  return providers.find((p) => p.id.toLowerCase() === lookup || p.name.toLowerCase() === lookup)
+
+function read(address: string): URL | null {
+  const text = address.trim()
+  if (!text || /^[/?#](?!\/)/.test(text) || text.includes('\\')) return null
+  const whole = /^[a-z][a-z\d+.-]*:/i.test(text) ? text : `https://${text.replace(/^\/\//, '')}`
+  if (!URL.canParse(whole)) return null
+  const url = new URL(whole)
+  const plain = /^https?:$/.test(url.protocol) && !url.username && !url.password && !url.port
+  return plain ? url : null
 }
-export function getEmbedUrlAndProvider(input: string, providers = embedProviders): IEmbedResult {
-  const url = absolute(input)
-  if (url) {
-    for (const p of providers) {
-      if (p.id === 'iframe') continue
-      const match = url.href.match(p.regex)
-      if (!match) continue
-      const value = sanitizeUrl(p.getEmbedUrl(match, url.href))
-      if (value && absolute(value)) return { embedUrl: value, provider: p.name.toLowerCase() }
-    }
+
+export function getEmbedUrlAndProvider(address: string): { embedUrl: string; provider: string } {
+  const url = read(address)
+  if (!url) return { embedUrl: '', provider: 'iframe' }
+  const host = url.hostname.replace(/^www\./, '')
+  for (const [provider, own, window] of SERVICES) {
+    const embedUrl =
+      own.test(host) && sanitizeUrl(window(url, url.pathname.split('/').slice(1)) || '')
+    if (embedUrl) return { embedUrl, provider }
   }
-  return { embedUrl: url ? sanitizeUrl(url.href) : '', provider: 'iframe' }
+  return { embedUrl: sanitizeUrl(url.href), provider: 'iframe' }
 }

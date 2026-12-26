@@ -1,151 +1,86 @@
-import { Mark, mergeAttributes, type Command } from '@tiptap/core'
-import { Decoration, DecorationSet } from '@tiptap/pm/view'
+import { Mark, mergeAttributes, type Command, type Range } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
+import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { fields, type HtmlOptions } from '../core/attributes.js'
 
-export const commentMarkClass = 'comment-mark'
-export const commentDecorationMetaKey = 'decorateComment'
-export type ICommentOptions = HtmlOptions
-export interface ICommentStorage {
-  activeCommentId: string | null
-}
-declare module '@tiptap/core' {
-  interface Storage {
-    comment: ICommentStorage
-  }
-  interface Commands<ReturnType> {
-    comment: {
-      setComment: (id: string) => ReturnType
-      unsetComment: (id: string) => ReturnType
-      setCommentResolved: (id: string, resolved: boolean) => ReturnType
-      setCommentDecoration: () => ReturnType
-      unsetCommentDecoration: () => ReturnType
-    }
-  }
-}
-
-function editThread(id: string, resolved?: boolean): Command {
-  return ({ tr, dispatch }) => {
-    if (!id.trim()) return false
-    let found = false
-    tr.doc.descendants((node, pos) => {
-      if (!node.isInline) return
-      for (const mark of node.marks) {
-        if (mark.type.name !== 'comment' || mark.attrs.commentId !== id) continue
-        found = true
-        if (!dispatch || resolved === mark.attrs.resolved) continue
-        const end = pos + node.nodeSize
-        tr.removeMark(pos, end, mark)
-        if (resolved !== undefined)
-          tr.addMark(pos, end, mark.type.create({ ...mark.attrs, resolved }))
-      }
-    })
-    return found
-  }
-}
-const toggle =
-  (enabled: boolean): Command =>
+const drafted = new PluginKey<Range | null>('commentDraft')
+const draft =
+  (shown: boolean): Command =>
   ({ tr, dispatch }) => {
-    if (dispatch) tr.setMeta(commentDecorationMetaKey, enabled)
+    if (dispatch) tr.setMeta(drafted, shown)
     return true
   }
-export const Comment = Mark.create<ICommentOptions, ICommentStorage>({
+
+export const Comment = Mark.create<HtmlOptions>({
   name: 'comment',
   inclusive: false,
   exitable: true,
   excludes: '',
+
   addOptions: () => ({ HTMLAttributes: {} }),
-  addStorage: () => ({ activeCommentId: null }),
   addAttributes: () => ({
     ...fields({ commentId: {} }),
     resolved: {
       default: false,
-      parseHTML: (el) => el.hasAttribute('data-resolved') && el.dataset.resolved !== 'false',
-      renderHTML: (attrs) => (attrs.resolved ? { 'data-resolved': 'true' } : {}),
+      parseHTML: ({ dataset }) => dataset.resolved !== undefined && dataset.resolved !== 'false',
+      renderHTML: ({ resolved }) => (resolved ? { 'data-resolved': 'true' } : {}),
     },
   }),
   parseHTML: () => [
-    { tag: 'span[data-comment-id]', getAttrs: (el) => (el.dataset.commentId?.trim() ? {} : false) },
+    {
+      tag: 'span[data-comment-id]',
+      getAttrs: ({ dataset }) => (dataset.commentId!.trim() ? {} : false),
+    },
   ],
   renderHTML({ mark, HTMLAttributes }) {
-    return [
-      'span',
-      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
-        class: commentMarkClass + (mark.attrs.resolved ? ' resolved' : ''),
-      }),
-      0,
-    ]
+    const own = { class: mark.attrs.resolved ? 'comment-mark resolved' : 'comment-mark' }
+    return ['span', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, own), 0]
   },
+
   addCommands() {
     return {
-      setCommentDecoration: () => toggle(true),
-      unsetCommentDecoration: () => toggle(false),
       setComment:
-        (id) =>
+        (commentId) =>
         ({ tr, dispatch }) => {
-          if (!id?.trim()) return false
-          const { from, to, empty } = tr.selection
-          if (
-            !empty &&
-            !tr.doc.rangeHasMark(from, to, this.type) &&
-            !tr.selection.$from.parent.type.allowsMarkType(this.type)
-          )
-            return false
-          if (dispatch) {
-            const mark = this.type.create({ commentId: id, resolved: false })
-            if (empty) tr.addStoredMark(mark)
-            else tr.addMark(from, to, mark)
+          if (!commentId?.trim()) return false
+          const mark = this.type.create({ commentId })
+          const { from, to, empty, $from } = tr.selection
+          if (empty) {
+            if (dispatch) tr.addStoredMark(mark)
+            return true
           }
-          return true
+          const fits =
+            $from.parent.type.allowsMarkType(this.type) || tr.doc.rangeHasMark(from, to, this.type)
+          if (fits && dispatch) tr.addMark(from, to, mark)
+          return fits
         },
-      setCommentResolved: editThread,
-      unsetComment: (id) => editThread(id),
+      setCommentDecoration: () => draft(true),
+      unsetCommentDecoration: () => draft(false),
     }
   },
-  addProseMirrorPlugins() {
-    const key = new PluginKey<DecorationSet>('commentSelection')
-    return [
-      new Plugin<DecorationSet>({
-        key,
-        state: {
-          init: () => DecorationSet.empty,
-          apply: (tr, old) => {
-            const enabled = tr.getMeta(commentDecorationMetaKey)
-            if (enabled === undefined) return old.map(tr.mapping, tr.doc)
-            if (!enabled || tr.selection.empty) return DecorationSet.empty
-            const { from, to } = tr.selection
-            return DecorationSet.create(tr.doc, [
-              Decoration.inline(from, to, { class: commentMarkClass }),
-            ])
-          },
+
+  addProseMirrorPlugins: () => [
+    new Plugin<Range | null>({
+      key: drafted,
+      state: {
+        init: () => null,
+        apply(tr, range) {
+          const { from, to, empty } = tr.selection
+          const shown = tr.getMeta(drafted)
+          if (shown !== undefined) return shown && !empty ? { from, to } : null
+          if (!range || !tr.docChanged) return range
+          const kept = { from: tr.mapping.map(range.from), to: tr.mapping.map(range.to, -1) }
+          return kept.from < kept.to ? kept : null
         },
-        props: {
-          decorations: (s) => key.getState(s),
-          handleDOMEvents: {
-            click: (view, e) => {
-              const target =
-                e.target instanceof Element
-                  ? e.target.closest<HTMLElement>('span[data-comment-id]')
-                  : null
-              if (
-                !target ||
-                !view.dom.contains(target) ||
-                target.ownerDocument.getSelection()?.type === 'Range'
-              )
-                return false
-              const commentId = target.dataset.commentId!
-              this.storage.activeCommentId = commentId
-              target.dispatchEvent(
-                new CustomEvent('ACTIVE_COMMENT_EVENT', {
-                  bubbles: true,
-                  detail: { commentId, resolved: target.dataset.resolved === 'true' },
-                }),
-              )
-              return false
-            },
-          },
+      },
+      props: {
+        decorations(state) {
+          const range = drafted.getState(state)
+          if (!range) return null
+          const mark = Decoration.inline(range.from, range.to, { class: 'comment-mark' })
+          return DecorationSet.create(state.doc, [mark])
         },
-      }),
-    ]
-  },
+      },
+    }),
+  ],
 })

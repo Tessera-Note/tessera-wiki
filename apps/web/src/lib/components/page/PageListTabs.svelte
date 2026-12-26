@@ -72,9 +72,7 @@
     }));
   });
 
-  const empty = $derived(
-    tab === 'favorites' ? t('No favorites yet') : t('No pages match your search.')
-  );
+  const empty = $derived(tab === 'favorites' ? t('No favorites yet') : t('No pages'));
 </script>
 
 <div data-component="PageListTabs">

@@ -11,8 +11,7 @@
       const translated = t(code);
       if (translated !== code) return translated;
     }
-    if (page.status === 404)
-      return t('This page may have been deleted, moved, or you may not have access.');
+    if (page.status === 404) return t('The page is gone, has been moved or is not open to you.');
     return failure?.message || t('An unexpected error occurred');
   });
 

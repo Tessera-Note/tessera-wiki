@@ -110,7 +110,7 @@
             </a>
           </li>
         {:else}
-          <li class="px-2 text-xs text-text-muted">{t('No pages match your search.')}</li>
+          <li class="px-2 text-xs text-text-muted">{t('Nothing was found among the pages.')}</li>
         {/each}
       </ul>
       <button
@@ -179,5 +179,5 @@
 </div>
 
 <p class="mt-6 text-center text-xs text-text-muted">
-  {t('Anyone with the link can view this page')}
+  {t('The page opens for everyone who has the link')}
 </p>
